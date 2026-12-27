@@ -6,9 +6,9 @@ import { client, schema } from "@/shared/api";
 import { can } from "@/shared/access";
 import { text } from "@/shared/i18n";
 import { Pane } from "@/shared";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import ApplyStructure from "../components/ApplyStructure.vue";
 import { STRUCTURE } from "../translations";
+import { Toggle, ToggleGroup } from "tenoncms/admin/ui/vue";
 
 const { t } = useI18n();
 useHead({ title: () => t("translations.contentStructure") });
@@ -85,16 +85,16 @@ async function set(name: string, value: boolean) {
               </th>
               <td class="sm:px-3 sm:py-2.5">
                 <ToggleGroup
-                  type="single"
                   variant="outline"
                   size="sm"
                   :aria-label="t('translations.structureAcross')"
-                  :model-value="same(row) ? 'same' : 'separate'"
+                  :value="[same(row) ? 'same' : 'separate']"
+                  :deselectable="false"
                   :disabled="!editable || busy === row.name"
-                  @update:model-value="(v) => v && set(row.name, v === 'same')"
+                  @update:value="([v]) => set(row.name, v === 'same')"
                 >
-                  <ToggleGroupItem value="same">{{ t("structure.same") }}</ToggleGroupItem>
-                  <ToggleGroupItem value="separate">{{ t("structure.separate") }}</ToggleGroupItem>
+                  <Toggle value="same">{{ t("structure.same") }}</Toggle>
+                  <Toggle value="separate">{{ t("structure.separate") }}</Toggle>
                 </ToggleGroup>
               </td>
               <td class="sm:px-3 sm:py-2.5">

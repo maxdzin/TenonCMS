@@ -2,17 +2,21 @@
 import { computed, useAttrs, useId } from "vue";
 import type { FieldProps } from "./types";
 import { text } from "@/shared/i18n";
-import SharedMarker from "./SharedMarker.vue";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldTitle,
-} from "@/shared/components/ui/field";
+import FieldName from "./FieldName.vue";
+import { Field, FieldDescription, FieldError, FieldLabel } from "tenoncms/admin/ui/vue";
 
 defineOptions({ inheritAttrs: false });
-const props = defineProps<FieldProps & { unlabeled?: boolean }>();
+const props = defineProps<
+  FieldProps & {
+    /**
+     * The field holds more than one control, like an image or a link. The kit's `Field` gives its name, description and
+     * errors to every control inside, also in a dialog that opens from it, so such a field is a plain group.
+     */
+    group?: boolean;
+    /** With `group`: no control has the slot's `id`, so the label points at none. */
+    unlabeled?: boolean;
+  }
+>();
 const inheritedAttrs = useAttrs();
 const forwarded = () =>
   Object.fromEntries(
@@ -46,15 +50,33 @@ const attrs = computed(() => {
 </script>
 
 <template>
-  <Field v-bind="forwarded()" :data-invalid="invalid">
-    <component :is="unlabeled ? FieldTitle : FieldLabel" :for="unlabeled ? undefined : id">
-      <span v-if="text(field.label)">{{ text(field.label) }}</span>
-      <span v-else class="capitalize">{{ name }}</span>
-      <span v-if="required" class="text-destructive" aria-hidden="true">*</span>
-      <SharedMarker v-if="shared" />
+  <div
+    v-if="group"
+    v-bind="forwarded()"
+    role="group"
+    class="tn-field"
+    :data-invalid="invalid"
+    :aria-labelledby="`${id}-label`"
+    :aria-describedby="description ? `${id}-description` : undefined"
+  >
+    <component
+      :is="unlabeled ? 'div' : 'label'"
+      :id="`${id}-label`"
+      :for="unlabeled ? undefined : id"
+      :class="unlabeled ? 'tn-field-title' : 'tn-field-label'"
+    >
+      <FieldName v-bind="{ field, name, required, shared }" />
     </component>
+    <p v-if="description" :id="`${id}-description`" class="tn-field-description -mt-1">
+      {{ text(description) }}
+    </p>
+    <slot :id="id" :attrs="attrs" :required="required" :invalid="invalid" />
+    <div v-if="message" role="alert" class="tn-field-error">{{ message }}</div>
+  </div>
+  <Field v-else v-bind="forwarded()" :invalid="invalid">
+    <FieldLabel :for="id"><FieldName v-bind="{ field, name, required, shared }" /></FieldLabel>
     <FieldDescription v-if="description" class="-mt-1">{{ text(description) }}</FieldDescription>
     <slot :id="id" :attrs="attrs" :required="required" :invalid="invalid" />
-    <FieldError v-if="message">{{ message }}</FieldError>
+    <FieldError match v-if="message">{{ message }}</FieldError>
   </Field>
 </template>

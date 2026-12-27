@@ -12,8 +12,7 @@ export function mountAdminBar(el: HTMLElement | ShadowRoot, ctx: AdminBarContext
   const style = Object.assign(document.createElement("style"), { textContent: css });
   const root = Object.assign(document.createElement("div"), { className: "admin-bar-root" });
   const app = document.createElement("div");
-  const portal = document.createElement("div");
-  root.append(app, portal);
+  root.append(app);
   el.append(style, root);
 
   const dark = matchMedia("(prefers-color-scheme: dark)");
@@ -22,7 +21,7 @@ export function mountAdminBar(el: HTMLElement | ShadowRoot, ctx: AdminBarContext
   dark.addEventListener("change", theme);
 
   const context = shallowRef(ctx);
-  const vue = createApp({ render: () => h(AdminBar, { ctx: context.value, root, portal }) });
+  const vue = createApp({ render: () => h(AdminBar, { ctx: context.value, root }) });
   vue.mount(app);
 
   return {

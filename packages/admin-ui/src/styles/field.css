@@ -1,0 +1,109 @@
+@layer components {
+  .tn-label,
+  .tn-field-label,
+  .tn-field-title {
+    @apply flex items-center gap-2 text-sm font-medium select-none;
+  }
+  .tn-label {
+    @apply leading-none;
+  }
+  .tn-field-label {
+    @apply w-fit gap-1.5 leading-snug;
+  }
+  .tn-field-title {
+    @apply w-fit leading-snug font-normal select-auto;
+  }
+  :disabled ~ .tn-label,
+  [data-disabled] ~ .tn-label,
+  :disabled ~ .tn-field-label {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .tn-field-label[data-disabled] {
+    @apply opacity-50;
+  }
+
+  .tn-field {
+    @apply data-invalid:text-destructive flex w-full gap-2;
+  }
+  .tn-field:where(
+    :not([data-orientation]),
+    [data-orientation="vertical"],
+    [data-orientation="responsive"]
+  ) {
+    @apply flex-col;
+    & > * {
+      @apply w-full;
+    }
+    & > .sr-only {
+      @apply w-auto;
+    }
+  }
+  .tn-field:where([data-orientation="horizontal"]) {
+    @apply flex-row items-center;
+    &:has(> .tn-field-content) {
+      @apply items-start;
+      & > :is([role="checkbox"], [role="radio"]) {
+        @apply mt-px;
+      }
+    }
+    & > .tn-field-label {
+      @apply flex-auto;
+    }
+  }
+  .tn-field:where([data-orientation="responsive"]) {
+    @apply @md/field-group:flex-row @md/field-group:items-center;
+    &:has(> .tn-field-content) {
+      @apply @md/field-group:items-start;
+    }
+    & > * {
+      @apply @md/field-group:w-auto;
+    }
+    & > .tn-field-label {
+      @apply @md/field-group:flex-auto;
+    }
+  }
+
+  .tn-field-content {
+    @apply flex flex-1 flex-col gap-0.5 leading-snug;
+  }
+  .tn-field-description {
+    @apply text-muted-foreground [&>a:hover]:text-primary text-left text-xs leading-normal font-normal last:mt-0 nth-last-2:-mt-1 [&>a]:underline [&>a]:underline-offset-4;
+  }
+  .tn-field-legend:where(:not([data-variant]), [data-variant="legend"]) + .tn-field-description {
+    @apply -mt-1.5;
+  }
+  .tn-field-error {
+    @apply text-destructive text-sm font-normal;
+  }
+
+  .tn-field-group {
+    @apply @container/field-group flex w-full flex-col gap-5;
+    & > .tn-field-group {
+      @apply gap-4;
+    }
+  }
+  /* `min-w-0`: a fieldset is at least as wide as its content by default, so a long row title would widen the form. */
+  .tn-field-set {
+    @apply flex min-w-0 flex-col gap-4;
+    &:has(> :is(.tn-radio-group, .tn-checkbox-group)) {
+      @apply gap-3;
+    }
+  }
+  .tn-field-legend {
+    @apply mb-1.5 text-base font-medium;
+  }
+  .tn-field-legend:where([data-variant="label"]) {
+    @apply text-sm;
+  }
+
+  .tn-field-separator {
+    @apply text-muted-foreground -my-2 flex h-5 items-center text-sm;
+    &::before,
+    &::after {
+      @apply bg-border h-px flex-1 content-[''];
+    }
+    &:not(:empty) {
+      @apply gap-2;
+    }
+  }
+}

@@ -3,11 +3,10 @@ import { useHead } from "@unhead/vue";
 import { onMounted, provide, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import type { ApiKey, NewApiKey } from "../../../../../core/src/client";
 import { client } from "@/shared/api";
 import { Icon, Pane, PaneMenu, PaneMenuItem, PaneMenuSkeleton } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
 import KeyDialog from "../components/KeyDialog.vue";
 import KeyStatus from "../components/KeyStatus.vue";
 import { apiKeysKey, grantsLabel, keyStatus } from "../api-keys";
@@ -49,9 +48,15 @@ const subtitle = (key: ApiKey) => `${grantsLabel(key.permissions)} · ${expiry(k
 <template>
   <Pane :title="t('nav.apiKeys')" storage-key="api-keys">
     <template #actions>
-      <Button as-child variant="ghost" size="icon-sm" :aria-label="t('apiKeys.new')">
-        <RouterLink to="/api-keys/new"><Icon name="plus" /></RouterLink>
-      </Button>
+      <RouterLink
+        class="tn-button"
+        data-variant="ghost"
+        data-size="icon-sm"
+        :aria-label="t('apiKeys.new')"
+        to="/api-keys/new"
+      >
+        <Icon name="plus" />
+      </RouterLink>
     </template>
     <PaneMenu layout="detailed">
       <PaneMenuSkeleton v-if="loading" />

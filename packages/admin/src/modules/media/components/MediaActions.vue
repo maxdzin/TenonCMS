@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import { client, CmsError, type MediaRead } from "@/shared/api";
 import { DeletionCancelled, withLinkedDeletion } from "@/shared/linked-deletion";
 import MediaBottomBar from "./MediaBottomBar.vue";
-import MediaDeleteDialog from "./dialogs/MediaDeleteDialog.vue";
+import { deleteQuestion } from "../delete-question";
 import MediaMoveDialog from "./dialogs/MediaMoveDialog.vue";
 import {
   folderContains,
@@ -33,7 +34,6 @@ const emit = defineEmits<{
 }>();
 const { t } = useI18n();
 const moveOpen = ref(false);
-const deleteOpen = ref(false);
 const target = ref({ ids: [] as string[], folders: [] as string[] });
 const targetCount = computed(() => target.value.ids.length + target.value.folders.length);
 const destination = ref("");
@@ -62,9 +62,9 @@ function move(ids = selected.value, folders = selectedFolders.value) {
   moveOpen.value = true;
 }
 
-function remove(ids = selected.value, folders = selectedFolders.value) {
+async function remove(ids = selected.value, folders = selectedFolders.value) {
   target.value = { ids: [...ids], folders: [...folders] };
-  deleteOpen.value = true;
+  if (await confirm(deleteQuestion(t, { count: targetCount.value }))) await run("delete");
 }
 
 defineExpose({ move, remove });
@@ -137,12 +137,6 @@ async function run(action: "move" | "delete") {
     @clear="clear"
     @move="move()"
     @delete="remove()"
-  />
-  <MediaDeleteDialog
-    v-model:open="deleteOpen"
-    :count="targetCount"
-    :disabled="busy"
-    @confirm="run('delete')"
   />
   <MediaMoveDialog
     v-model:open="moveOpen"

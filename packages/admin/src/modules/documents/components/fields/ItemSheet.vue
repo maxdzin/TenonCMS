@@ -7,16 +7,16 @@ import { active } from "@/modules/documents/fields";
 import { blockOf, itemChain, type Item, type ListField, treeRow } from "@/modules/documents/items";
 import { injectItemTree, useItemNames } from "@/modules/documents/composables/useItemTree";
 import { injectLinks } from "@/modules/documents/composables/useLinks";
-import { injectPaneElement } from "@/shared/components/pane/context";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
+  type DialogOpenChangeReason,
   Sheet,
+  SheetBackdrop,
   SheetContent,
   SheetDescription,
-  SheetFooter,
-  SheetHeader,
   SheetTitle,
-} from "@/shared/components/ui/sheet";
+  usePaneElement,
+} from "tenoncms/admin/ui/vue";
 import FieldInput from "../FieldInput.vue";
 import FieldLayout from "./FieldLayout.vue";
 
@@ -34,7 +34,7 @@ const props = defineProps<{
 const { t } = useI18n();
 const tree = injectItemTree();
 const links = injectLinks();
-const pane = injectPaneElement(null);
+const pane = usePaneElement();
 const { listName, treeItemName, itemName } = useItemNames();
 
 const chain = computed(() =>
@@ -74,52 +74,54 @@ const open = computed({
 </script>
 
 <template>
-  <Sheet v-model:open="open">
-    <SheetContent
-      :container="pane ?? undefined"
-      :show-close-button="false"
-      class="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md"
-    >
-      <template v-if="current">
-        <SheetHeader class="border-border border-b">
-          <SheetDescription class="truncate">{{ trail.join(" › ") }}</SheetDescription>
-          <SheetTitle>{{
-            itemName(current.field, current.item, indexOf(current.path))
-          }}</SheetTitle>
-        </SheetHeader>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-6">
-          <p v-if="!fields" class="text-muted-foreground text-sm">
-            {{ t("items.unknownBlock", { type: current.item.blockType }) }}
-          </p>
-          <FieldLayout
-            v-else
-            :fields="fields"
-            :layout="
-              current.field.type === 'blocks' ? blockOf(current.field, current.item) : current.field
-            "
-            :show="(_, f) => active(f, root, current!.item)"
-            :path="current.path"
-            :errors="errors"
-          >
-            <template #field="{ name: key, field: child }">
-              <FieldInput
-                v-model="current.item[key]"
-                :name="key"
-                :field="child"
-                :root="root"
-                :siblings="{ fields: fields!, data: current.item }"
-                :is-new="isNew"
-                :path="`${current.path}.${key}`"
-                :errors="errors"
-                :placeholders="placeholders"
-              />
-            </template>
-          </FieldLayout>
-        </div>
-        <SheetFooter class="border-border border-t">
-          <Button type="button" @click="open = false">{{ t("items.done") }}</Button>
-        </SheetFooter>
-      </template>
-    </SheetContent>
+  <Sheet v-model:open="open" :modal="pane ? 'trap-focus' : true">
+    <!-- Not `container`: it would put the sheet above the whole page. -->
+    <Teleport :to="pane ?? 'body'">
+      <SheetBackdrop :class="pane && 'absolute z-50'" />
+      <SheetContent :inline="!!pane" :class="['w-full gap-0 sm:max-w-md', pane && 'absolute z-50']">
+        <template v-if="current">
+          <div class="tn-sheet-header border-border border-b">
+            <SheetDescription class="truncate">{{ trail.join(" › ") }}</SheetDescription>
+            <SheetTitle>{{
+              itemName(current.field, current.item, indexOf(current.path))
+            }}</SheetTitle>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+            <p v-if="!fields" class="text-muted-foreground text-sm">
+              {{ t("items.unknownBlock", { type: current.item.blockType }) }}
+            </p>
+            <FieldLayout
+              v-else
+              :fields="fields"
+              :layout="
+                current.field.type === 'blocks'
+                  ? blockOf(current.field, current.item)
+                  : current.field
+              "
+              :show="(_, f) => active(f, root, current!.item)"
+              :path="current.path"
+              :errors="errors"
+            >
+              <template #field="{ name: key, field: child }">
+                <FieldInput
+                  v-model="current.item[key]"
+                  :name="key"
+                  :field="child"
+                  :root="root"
+                  :siblings="{ fields: fields!, data: current.item }"
+                  :is-new="isNew"
+                  :path="`${current.path}.${key}`"
+                  :errors="errors"
+                  :placeholders="placeholders"
+                />
+              </template>
+            </FieldLayout>
+          </div>
+          <div class="tn-sheet-footer border-border border-t">
+            <Button type="button" @click="open = false">{{ t("items.done") }}</Button>
+          </div>
+        </template>
+      </SheetContent>
+    </Teleport>
   </Sheet>
 </template>

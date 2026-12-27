@@ -6,7 +6,6 @@ import { client, CmsError, schema, type MediaRead } from "@/shared/api";
 import { childFolders, fits, selectRange, type MediaRules } from "@/modules/media/media";
 import { useActiveElement, useStorage } from "@vueuse/core";
 import { defineShortcuts } from "@/shared/composables/defineShortcuts";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { uploadFiles } from "../uploads";
 import Icon from "@/shared/components/Icon.vue";
 import MediaActions from "./MediaActions.vue";
@@ -17,22 +16,21 @@ import MediaNewFolderDialog from "./dialogs/MediaNewFolderDialog.vue";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/shared/components/ui/breadcrumb";
-import { Button } from "@/shared/components/ui/button";
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  Toggle,
+  ToggleGroup,
+} from "tenoncms/admin/ui/vue";
 import { cleanFolder, cleanName } from "../../../../../core/src/media/library/names";
 import { folderContains, moveDestination } from "../../../../../core/src/media/library/selection";
 import { useFileHandler, type FileWithPath } from "../composables/useFileHandler";
 import { useDropZone } from "../composables/useDropZone";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
 
 const props = defineProps<{ pick?: MediaRules & { many?: boolean } }>();
 const folder = defineModel<string>("folder", { default: "" });
@@ -306,27 +304,29 @@ async function upload(files: Iterable<FileWithPath> | null | undefined) {
           <BreadcrumbList>
             <BreadcrumbItem>
               <BreadcrumbPage v-if="!folder">{{ t("media.allFiles") }}</BreadcrumbPage>
-              <BreadcrumbLink
+              <button
                 v-else
-                as="button"
+                class="tn-breadcrumb-link"
                 type="button"
                 :disabled="selectionBusy"
                 @click="folder = ''"
-                >{{ t("media.allFiles") }}</BreadcrumbLink
               >
+                {{ t("media.allFiles") }}
+              </button>
             </BreadcrumbItem>
             <template v-for="(c, i) in breadcrumbs" :key="c.path">
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 <BreadcrumbPage v-if="i === breadcrumbs.length - 1">{{ c.name }}</BreadcrumbPage>
-                <BreadcrumbLink
+                <button
                   v-else
-                  as="button"
+                  class="tn-breadcrumb-link"
                   type="button"
                   :disabled="selectionBusy"
                   @click="folder = c.path"
-                  >{{ c.name }}</BreadcrumbLink
                 >
+                  {{ c.name }}
+                </button>
               </BreadcrumbItem>
             </template>
           </BreadcrumbList>
@@ -336,20 +336,19 @@ async function upload(files: Iterable<FileWithPath> | null | undefined) {
       <!-- A narrow header puts the actions on a row of their own, the view switch on the left. -->
       <div class="-mr-2 flex flex-wrap items-center justify-end gap-2 @max-2xl:basis-full">
         <ToggleGroup
-          type="single"
           variant="outline"
-          required
+          :deselectable="false"
           class="@max-2xl:mr-auto"
-          :model-value="view"
+          :value="[view]"
           :aria-label="t('media.view')"
-          @update:model-value="(value) => (view = value === 'list' ? 'list' : 'grid')"
+          @update:value="([value]) => (view = value === 'list' ? 'list' : 'grid')"
         >
-          <ToggleGroupItem value="grid" :aria-label="t('media.grid')">
+          <Toggle value="grid" :aria-label="t('media.grid')">
             <Icon name="layout-grid" />
-          </ToggleGroupItem>
-          <ToggleGroupItem value="list" :aria-label="t('media.list')">
+          </Toggle>
+          <Toggle value="list" :aria-label="t('media.list')">
             <Icon name="list" />
-          </ToggleGroupItem>
+          </Toggle>
         </ToggleGroup>
         <slot name="actions" />
         <Button
@@ -362,21 +361,19 @@ async function upload(files: Iterable<FileWithPath> | null | undefined) {
           <Icon name="folder-plus" />
           <span class="@max-md:sr-only">{{ t("media.newFolder") }}</span>
         </Button>
-        <DropdownMenu v-if="uploads">
-          <DropdownMenuTrigger as-child>
-            <Button type="button" :disabled="selectionBusy"
-              ><Icon name="upload" />{{ t("media.upload") }}<Icon name="chevron-down"
-            /></Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="openFileDialog({ accept: pickerAccept })"
-              ><Icon name="file-plus" />{{ t("media.uploadFiles") }}</DropdownMenuItem
+        <Menu v-if="uploads">
+          <MenuTrigger class="tn-button" :disabled="selectionBusy"
+            ><Icon name="upload" />{{ t("media.upload") }}<Icon name="chevron-down"
+          /></MenuTrigger>
+          <MenuContent align="end">
+            <MenuItem @select="openFileDialog({ accept: pickerAccept })"
+              ><Icon name="file-plus" />{{ t("media.uploadFiles") }}</MenuItem
             >
-            <DropdownMenuItem @select="openDirectoryDialog()"
-              ><Icon name="folder-plus" />{{ t("media.uploadFolder") }}</DropdownMenuItem
+            <MenuItem @select="openDirectoryDialog()"
+              ><Icon name="folder-plus" />{{ t("media.uploadFolder") }}</MenuItem
             >
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </MenuContent>
+        </Menu>
         <slot name="actions-end" />
       </div>
     </header>

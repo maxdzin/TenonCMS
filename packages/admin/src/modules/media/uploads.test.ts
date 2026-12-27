@@ -1,13 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, h, nextTick, type App, type Component } from "vue";
-import { toast } from "vue-sonner";
+import { cards, toast, type Card } from "@/shared/toast";
 import { client, type MediaRead } from "@/shared/api";
 import { i18n } from "@/shared/i18n";
 import { uploadFiles } from "./uploads";
 
-vi.mock("vue-sonner", () => ({
-  toast: { custom: vi.fn(() => 1), success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
+vi.mock("@/shared/toast", () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+  cards: Object.assign(
+    vi.fn(() => "card"),
+    { dismiss: vi.fn() },
+  ),
 }));
 vi.mock("@/shared/components/Icon.vue", () => ({ default: { render: () => null } }));
 
@@ -50,10 +54,10 @@ afterEach(() => {
 });
 
 async function mountProgress() {
-  const [component, options] = vi.mocked(toast.custom).mock.calls.at(-1)!;
+  const [{ data }] = vi.mocked(cards).mock.calls.at(-1) as unknown as [{ data: Card }];
   root = document.createElement("div");
   document.body.append(root);
-  app = createApp({ render: () => h(component as Component, options!.componentProps) }).use(i18n);
+  app = createApp({ render: () => h(data.component as Component, data.props) }).use(i18n);
   app.mount(root);
   await nextTick();
   return root;
@@ -65,11 +69,7 @@ it("combines overlapping batches, keeps completed bytes, and announces success o
     new File(["b".repeat(30)], "second.txt"),
   ]);
   const popup = await mountProgress();
-  expect(vi.mocked(toast.custom).mock.calls[0]![1]).toMatchObject({
-    position: "bottom-right",
-    duration: Infinity,
-    dismissible: false,
-  });
+  expect(vi.mocked(cards).mock.calls[0]![0]).toMatchObject({ dismissible: false });
   jobs.get("first.txt")!.progress(10);
   jobs.get("second.txt")!.progress(10);
   jobs.get("first.txt")!.finish();
@@ -79,7 +79,7 @@ it("combines overlapping batches, keeps completed bytes, and announces success o
   expect(toast.success).not.toHaveBeenCalled();
   const second = uploadFiles([new File(["c".repeat(20)], "third.txt")]);
   await nextTick();
-  expect(toast.custom).toHaveBeenCalledTimes(1);
+  expect(cards).toHaveBeenCalledTimes(1);
   expect(popup.querySelector("[role=progressbar]")?.getAttribute("aria-valuenow")).toBe("33");
   jobs.get("second.txt")!.finish();
   await first;
@@ -91,7 +91,7 @@ it("combines overlapping batches, keeps completed bytes, and announces success o
   jobs.get("third.txt")!.finish();
   await second;
   expect(toast.success).toHaveBeenCalledExactlyOnceWith("3 files uploaded");
-  expect(toast.dismiss).toHaveBeenCalledWith(1);
+  expect(cards.dismiss).toHaveBeenCalledWith("card");
 });
 
 it("shows failures immediately and never shows a success toast for a partial failure", async () => {
@@ -109,7 +109,7 @@ it("shows failures immediately and never shows a success toast for a partial fai
   await nextTick();
   expect(toast.success).not.toHaveBeenCalled();
   expect(popup.querySelector("[data-testid=upload-spinner]")).toBeNull();
-  expect(toast.dismiss).not.toHaveBeenCalled();
+  expect(cards.dismiss).not.toHaveBeenCalled();
 });
 
 it("cancels individual uploads without a failure or success notification", async () => {
@@ -152,7 +152,7 @@ it("validates field rules and preserves nested upload paths", async () => {
 
 it("handles empty files and preserves result order when uploads finish out of order", async () => {
   expect(await uploadFiles([])).toEqual([]);
-  expect(toast.custom).not.toHaveBeenCalled();
+  expect(cards).not.toHaveBeenCalled();
   const pending = uploadFiles([new File([], "first.txt"), new File([], "second.txt")]);
   const popup = await mountProgress();
   jobs.get("second.txt")!.finish();

@@ -3,6 +3,7 @@ import { useHead } from "@unhead/vue";
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from "vue-router";
+import { confirm } from "@/shared/confirm";
 import { client, schema, type Fields } from "@/shared/api";
 import { can } from "@/shared/access";
 import { text } from "@/shared/i18n";
@@ -11,26 +12,17 @@ import { Icon, Pane, usePerspective } from "@/shared";
 import { useAutosave } from "@/modules/documents/composables/useAutosave";
 import LockNotice from "@/modules/documents/components/LockNotice.vue";
 import NotFound from "@/shared/components/NotFound.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Textarea } from "@/shared/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
 import {
+  Button,
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel,
   CollapsibleTrigger,
-} from "@/shared/components/ui/collapsible";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/shared/components/ui/alert-dialog";
+  Input,
+  Textarea,
+  Toggle,
+  ToggleGroup,
+} from "tenoncms/admin/ui/vue";
+import WithTooltip from "@/shared/components/WithTooltip.vue";
 import NoTexts from "../components/NoTexts.vue";
 import { TRANSLATIONS, matchesQuery, textOf, textsWhere, translationsKey } from "../translations";
 
@@ -69,7 +61,7 @@ const autosave = useAutosave(async () => {
 // Another language or page opens once the last edit is saved. After a failed save it asks first.
 async function leave() {
   await autosave.flush();
-  return !autosave.pending.value || confirm(t("locales.unsaved"));
+  return !autosave.pending.value || window.confirm(t("locales.unsaved"));
 }
 onBeforeRouteUpdate(leave);
 onBeforeRouteLeave(leave);
@@ -142,7 +134,6 @@ const draftNames = computed(() =>
 );
 const busy = ref(false);
 const error = ref("");
-const discarding = ref(false);
 
 async function run(action: () => Promise<unknown>) {
   busy.value = true;
@@ -159,7 +150,15 @@ async function run(action: () => Promise<unknown>) {
   }
 }
 const publish = () => run(() => client.publishGlobal(TRANSLATIONS, { all: true }));
-const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }));
+async function discard() {
+  const names = { names: draftNames.value };
+  const confirmed = await confirm({
+    title: t("locales.discardTitle"),
+    description: t("locales.discardDrafts", names, drafted.value.length),
+    confirmLabel: t("locales.discard"),
+  });
+  if (confirmed) await run(() => client.discardGlobal(TRANSLATIONS, { all: true }));
+}
 </script>
 
 <template>
@@ -177,13 +176,13 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
         class="border-border bg-background sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b px-2 py-2 sm:px-3 sm:py-1.5"
       >
         <ToggleGroup
-          type="single"
           variant="outline"
           :aria-label="t('translations.filter')"
-          :model-value="filter"
-          @update:model-value="(v) => v && pick(v as Filter)"
+          :value="[filter]"
+          :deselectable="false"
+          @update:value="([v]) => pick(v as Filter)"
         >
-          <ToggleGroupItem
+          <Toggle
             v-for="f in ['all', 'missing', 'changed'] as const"
             :key="f"
             :value="f"
@@ -193,7 +192,7 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
             <span v-if="f !== 'all' && counts[f]" class="text-muted-foreground tabular-nums">{{
               counts[f]
             }}</span>
-          </ToggleGroupItem>
+          </Toggle>
         </ToggleGroup>
         <Button
           v-if="groups.length > 1"
@@ -249,8 +248,7 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
           <Collapsible
             v-for="g in groups"
             :key="g.group"
-            v-slot="{ open }"
-            as="section"
+            v-slot="{ state }"
             :aria-label="g.label"
             class="border-border bg-card overflow-hidden rounded-xl border"
             :open="!closed[g.group]"
@@ -264,7 +262,7 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
                 <Icon
                   name="chevron-right"
                   class="text-muted-foreground transition-transform"
-                  :class="{ 'rotate-90': open }"
+                  :class="{ 'rotate-90': state.open }"
                 />
                 {{ g.label }}
                 <span class="text-muted-foreground font-normal">{{ g.rows.length }}</span>
@@ -273,7 +271,7 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
                 </span>
               </CollapsibleTrigger>
             </h3>
-            <CollapsibleContent class="dark:bg-muted/50">
+            <CollapsiblePanel class="dark:bg-muted/50">
               <div
                 v-for="r in g.rows"
                 :key="r.key"
@@ -296,41 +294,45 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
                   @update:model-value="(v) => set(g.group, r.key, String(v))"
                 />
                 <div v-if="!readOnly" class="max-sm:-mr-2">
-                  <Tooltip v-if="r.missing">
-                    <TooltipTrigger as-child>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        :aria-label="t('translations.copy', { language: defaultLanguage })"
-                        :data-testid="`translations-copy-${r.id}`"
-                        @click="set(g.group, r.key, r.from)"
-                      >
-                        <Icon name="copy" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {{ t("translations.copy", { language: defaultLanguage }) }}
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip v-else-if="r.changed && r.codeDefault">
-                    <TooltipTrigger as-child>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        :aria-label="t('translations.reset')"
-                        :data-testid="`translations-reset-${r.id}`"
-                        @click="set(g.group, r.key, null)"
-                      >
-                        <Icon name="rotate-ccw" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{{ t("translations.reset") }}</TooltipContent>
-                  </Tooltip>
+                  <WithTooltip
+                    v-if="r.missing"
+                    v-slot="{ props: tip }"
+                    :label="t('translations.copy', { language: defaultLanguage })"
+                    side="top"
+                  >
+                    <Button
+                      v-bind="tip"
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      :aria-label="t('translations.copy', { language: defaultLanguage })"
+                      :data-testid="`translations-copy-${r.id}`"
+                      @click="set(g.group, r.key, r.from)"
+                    >
+                      <Icon name="copy" />
+                    </Button>
+                  </WithTooltip>
+                  <WithTooltip
+                    v-else-if="r.changed && r.codeDefault"
+                    v-slot="{ props: tip }"
+                    :label="t('translations.reset')"
+                    side="top"
+                  >
+                    <Button
+                      v-bind="tip"
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      :aria-label="t('translations.reset')"
+                      :data-testid="`translations-reset-${r.id}`"
+                      @click="set(g.group, r.key, null)"
+                    >
+                      <Icon name="rotate-ccw" />
+                    </Button>
+                  </WithTooltip>
                 </div>
               </div>
-            </CollapsibleContent>
+            </CollapsiblePanel>
           </Collapsible>
           <p v-if="!groups.length" class="text-muted-foreground p-8 text-center text-sm">
             {{ t("translations.noMatch") }}
@@ -367,7 +369,7 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
             size="sm"
             :disabled="busy"
             data-testid="translations-discard"
-            @click="discarding = true"
+            @click="discard"
           >
             {{ t("locales.discard") }}
           </Button>
@@ -382,22 +384,6 @@ const discard = () => run(() => client.discardGlobal(TRANSLATIONS, { all: true }
           </Button>
         </div>
       </footer>
-      <AlertDialog v-model:open="discarding">
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{{ t("locales.discardTitle") }}</AlertDialogTitle>
-            <AlertDialogDescription>{{
-              t("locales.discardDrafts", { names: draftNames }, drafted.length)
-            }}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
-            <AlertDialogAction data-testid="translations-discard-confirm" @click="discard">
-              {{ t("locales.discard") }}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </template>
   </Pane>
 </template>

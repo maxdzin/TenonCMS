@@ -2,15 +2,16 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Dialog,
+  DialogBackdrop,
+  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
+  Input,
+} from "tenoncms/admin/ui/vue";
 
 // An invite link to pass on by hand: without email configuration, or when sending failed.
 defineProps<{ email: string; link: string; failed?: boolean }>();
@@ -28,14 +29,15 @@ async function copy(link: string) {
 
 <template>
   <Dialog v-model:open="open">
+    <DialogBackdrop />
     <DialogContent>
-      <DialogHeader>
+      <div class="tn-dialog-header">
         <DialogTitle>{{ t("users.linkTitle", { email }) }}</DialogTitle>
         <DialogDescription>
           <span v-if="failed" class="text-destructive">{{ t("users.sendFailed") }} </span>
           {{ t("users.linkText") }}
         </DialogDescription>
-      </DialogHeader>
+      </div>
       <div class="flex gap-2">
         <Input
           :model-value="link"
@@ -49,6 +51,12 @@ async function copy(link: string) {
           {{ t(copied ? "common.copied" : "common.copy") }}
         </Button>
       </div>
+      <DialogClose
+        class="tn-button tn-dialog-x"
+        data-variant="ghost"
+        data-size="icon-sm"
+        :aria-label="t('common.close')"
+      />
     </DialogContent>
   </Dialog>
 </template>

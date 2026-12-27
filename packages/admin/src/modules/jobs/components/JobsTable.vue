@@ -9,7 +9,7 @@ import { localeLabel } from "@/shared/locale";
 import { ago, formatDateTime } from "@/shared/utils";
 import Icon from "@/shared/components/Icon.vue";
 import DataTable from "@/shared/components/data-table/DataTable.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import { jobActions, jobAttempts, jobTargetLink, type JobAction } from "../jobs";
 import JobDetails from "./JobDetails.vue";
 import JobStatus from "./JobStatus.vue";

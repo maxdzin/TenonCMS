@@ -2,8 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Progress } from "@/shared/components/ui/progress";
+import { Button, Progress, ProgressIndicator, ProgressTrack } from "tenoncms/admin/ui/vue";
 import { mediaDownload } from "../media";
 
 const props = defineProps<{
@@ -41,15 +40,15 @@ const count = computed(() => props.selected.length + props.selectedFolders.lengt
         <Button type="button" size="sm" variant="ghost" :disabled="busy" @click="emit('clear')">{{
           t("media.clearSelection")
         }}</Button>
-        <Button
-          as="a"
+        <a
+          class="tn-button"
           :href="mediaDownload(selected, selectedFolders)"
           download
-          size="sm"
-          variant="outline"
+          data-size="sm"
+          data-variant="outline"
           :aria-disabled="busy"
           @click="busy && $event.preventDefault()"
-          ><Icon name="download" />{{ t("media.download") }}</Button
+          ><Icon name="download" />{{ t("media.download") }}</a
         >
         <Button
           type="button"
@@ -79,7 +78,12 @@ const count = computed(() => props.selected.length + props.selectedFolders.lengt
       >
     </div>
     <div v-if="busy" class="space-y-2 text-sm" role="status">
-      <Progress :model-value="job.total ? (job.done / job.total) * 100 : 0" class="h-1.5" />
+      <Progress
+        :value="job.total ? (job.done / job.total) * 100 : 0"
+        :aria-label="t('media.processingFiles', { done: job.done, total: job.total })"
+      >
+        <ProgressTrack class="h-1.5"><ProgressIndicator /></ProgressTrack>
+      </Progress>
       {{ t("media.processingFiles", { done: job.done, total: job.total }) }}
     </div>
   </footer>

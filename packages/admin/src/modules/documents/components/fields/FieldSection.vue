@@ -6,12 +6,13 @@ import { focusKey } from "@/modules/documents/fields";
 import type { Section } from "@/modules/documents/layout";
 import Icon from "@/shared/components/Icon.vue";
 import FieldSeparator from "./FieldSeparator.vue";
-import { FieldSet, FieldDescription } from "@/shared/components/ui/field";
 import {
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel,
   CollapsibleTrigger,
-} from "@/shared/components/ui/collapsible";
+  FieldDescription,
+  FieldSet,
+} from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{
   section: Section;
@@ -57,7 +58,7 @@ const widths: Record<string, string> = {
 <template>
   <Collapsible
     v-if="section.fieldset"
-    v-slot="{ open }"
+    v-slot="{ state }"
     :open="opened || failed"
     :disabled="!box?.collapsible"
     class="border-border overflow-clip rounded-lg border"
@@ -72,21 +73,19 @@ const widths: Record<string, string> = {
         >
           <div class="w-full">
             <span class="flex-1">{{ text(box.label) ?? section.fieldset }}</span>
-            <FieldDescription v-if="box?.description" class="mt-1">{{
-              text(box.description)
-            }}</FieldDescription>
+            <FieldDescription v-if="box?.description">{{ text(box.description) }}</FieldDescription>
           </div>
           <Icon
             name="chevron-down"
             class="text-muted-foreground size-4"
-            :class="!open && '-rotate-90'"
+            :class="!state.open && '-rotate-90'"
           />
         </CollapsibleTrigger>
         <div v-else :id="id" class="px-4 py-3 text-sm font-medium">
           {{ text(box?.label) ?? section.fieldset }}
         </div>
       </div>
-      <CollapsibleContent class="border-border border-t px-4 py-3">
+      <CollapsiblePanel class="border-border border-t px-4 py-3">
         <div class="@container">
           <div class="grid grid-cols-12 gap-x-6 gap-y-8">
             <template v-for="[name, field] in fields" :key="name">
@@ -97,7 +96,7 @@ const widths: Record<string, string> = {
             </template>
           </div>
         </div>
-      </CollapsibleContent>
+      </CollapsiblePanel>
     </FieldSet>
   </Collapsible>
   <div v-else class="@container">

@@ -1,0 +1,32 @@
+@layer components {
+  .tn-tooltip-content {
+    @apply bg-foreground text-background m-0 w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 overflow-visible rounded-md border-0 px-3 py-1.5 text-xs;
+  }
+  /* A closed tooltip stays on the page, so only an open one gets a display. */
+  .tn-tooltip-content:is([data-open], [data-ending-style]) {
+    @apply flex;
+  }
+  /* A square on its corner, half inside. */
+  .tn-tooltip-arrow,
+  .tn-popover-arrow {
+    @apply absolute size-2.5 rotate-45 rounded-xs;
+    &:where([data-side="top"]) {
+      @apply -bottom-0.75;
+    }
+    &:where([data-side="bottom"]) {
+      @apply -top-0.75;
+    }
+    &:where([data-side="left"]) {
+      @apply -right-0.75;
+    }
+    &:where([data-side="right"]) {
+      @apply -left-0.75;
+    }
+  }
+  .tn-tooltip-arrow {
+    @apply bg-foreground;
+  }
+  .tn-tooltip-shortcut {
+    @apply text-background/70 tracking-widest;
+  }
+}

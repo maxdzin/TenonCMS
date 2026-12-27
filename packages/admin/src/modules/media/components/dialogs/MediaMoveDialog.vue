@@ -1,17 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { folderContains } from "../../../../../../core/src/media/library/selection";
-import { Button } from "@/shared/components/ui/button";
-import { Label } from "@/shared/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
+import { Button, Label, Modal, NativeSelect } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{
   folders: string[];
@@ -31,33 +21,33 @@ function submit() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ t("media.moveSelectedTitle", { count }) }}</DialogTitle>
-        <DialogDescription>{{ t("media.moveSelectedText") }}</DialogDescription>
-      </DialogHeader>
-      <form id="media-move" class="space-y-2" @submit.prevent="submit">
-        <Label for="media-destination">{{ t("media.destinationFolder") }}</Label>
-        <NativeSelect id="media-destination" v-model="destination" class="w-full" :disabled="busy">
-          <NativeSelectOption value="">{{ t("media.root") }}</NativeSelectOption>
-          <NativeSelectOption
-            v-for="path in folders"
-            :key="path"
-            :value="path"
-            :disabled="selectedFolders.some((folder) => folderContains(folder, path))"
-            >{{ path }}</NativeSelectOption
-          >
-        </NativeSelect>
-      </form>
-      <DialogFooter>
-        <Button type="button" variant="outline" :disabled="busy" @click="open = false">{{
-          t("common.cancel")
-        }}</Button>
-        <Button type="submit" form="media-move" :disabled="busy || !validDestination">{{
-          t("media.move")
-        }}</Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <Modal
+    v-model:open="open"
+    :title="t('media.moveSelectedTitle', { count })"
+    :description="t('media.moveSelectedText')"
+    :close-label="t('common.close')"
+  >
+    <form id="media-move" class="space-y-2" @submit.prevent="submit">
+      <Label for="media-destination">{{ t("media.destinationFolder") }}</Label>
+      <NativeSelect id="media-destination" v-model="destination" class="w-full" :disabled="busy">
+        <option value="">{{ t("media.root") }}</option>
+        <option
+          v-for="path in folders"
+          :key="path"
+          :value="path"
+          :disabled="selectedFolders.some((folder) => folderContains(folder, path))"
+        >
+          {{ path }}
+        </option>
+      </NativeSelect>
+    </form>
+    <template #footer>
+      <Button type="button" variant="outline" :disabled="busy" @click="open = false">{{
+        t("common.cancel")
+      }}</Button>
+      <Button type="submit" form="media-move" :disabled="busy || !validDestination">{{
+        t("media.move")
+      }}</Button>
+    </template>
+  </Modal>
 </template>

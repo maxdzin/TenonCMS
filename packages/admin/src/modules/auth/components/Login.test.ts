@@ -111,13 +111,14 @@ const buttonWith = (root: Element, text: string) =>
 const adminLogin = expect.stringMatching(/^https?:\/\/[^/]+\/cms\/login$/);
 const emailInput = (root: Element) => root.querySelector('input[type="email"]');
 
+const codeInput = (root: Element) =>
+  root.querySelector<HTMLInputElement>("[data-testid=login-code] input");
+
 async function fillCode(root: HTMLElement, code: string) {
-  const slots = root.querySelectorAll<HTMLInputElement>("[data-testid=login-code-digit]");
-  for (const [i, digit] of [...code].entries()) {
-    slots[i]!.value = digit;
-    slots[i]!.dispatchEvent(new InputEvent("input", { bubbles: true, data: digit }));
-    await nextTick();
-  }
+  const input = codeInput(root)!;
+  input.value = code;
+  input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+  await nextTick();
 }
 
 describe("email sign-in", () => {
@@ -244,9 +245,7 @@ describe("email sign-in", () => {
     await vi.waitFor(() => expect(emailInput(root)).not.toBeNull());
     await fill(root, 'input[type="email"]', user.email);
     submit(root);
-    await vi.waitFor(() =>
-      expect(root.querySelectorAll("[data-testid=login-code-digit]")).toHaveLength(6),
-    );
+    await vi.waitFor(() => expect(codeInput(root)?.maxLength).toBe(6));
     expect(send).toHaveBeenCalledWith({ email: user.email });
 
     await fillCode(root, "000000");

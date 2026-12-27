@@ -7,8 +7,8 @@ import type { FieldProps } from "./types";
 import FieldFrame from "./FieldFrame.vue";
 import ChoiceInput from "./ChoiceInput.vue";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/shared/components/ui/tooltip";
+import { Button } from "tenoncms/admin/ui/vue";
+import WithTooltip from "@/shared/components/WithTooltip.vue";
 
 const props = defineProps<FieldProps<"relation">>();
 const model = defineModel<any>();
@@ -52,21 +52,22 @@ const optionLabel = (v: string) => options.value.find((o) => o.value === v)?.lab
       :disabled="field.readOnly"
       :invalid="invalid"
     >
-      <Tooltip v-if="openRef && model">
-        <TooltipTrigger as-child>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            @click="openRef(field.collection, model)"
-          >
-            <Icon name="arrow-up-right" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{{ t("common.open") }}</p>
-        </TooltipContent>
-      </Tooltip>
+      <WithTooltip
+        v-if="openRef && model"
+        v-slot="{ props: tip }"
+        :label="t('common.open')"
+        side="top"
+      >
+        <Button
+          v-bind="tip"
+          type="button"
+          variant="outline"
+          size="icon"
+          @click="openRef(field.collection, model)"
+        >
+          <Icon name="arrow-up-right" />
+        </Button>
+      </WithTooltip>
     </ChoiceInput>
   </FieldFrame>
 </template>

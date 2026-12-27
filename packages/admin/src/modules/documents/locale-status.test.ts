@@ -124,7 +124,7 @@ describe("localeDialog", () => {
     expect(localeDialog({ kind: "copy", from: "en", to: "de", exists: true }, english)).toEqual({
       title: "Overwrite German?",
       description: "Its draft will be replaced with the English content.",
-      action: "Overwrite",
+      confirmLabel: "Overwrite",
       destructive: true,
     });
   });
@@ -133,7 +133,7 @@ describe("localeDialog", () => {
     expect(localeDialog({ kind: "copy", from: "en", to: "de", exists: false }, english)).toEqual({
       title: "Create German from English?",
       description: "The English content is saved as a draft.",
-      action: "Create",
+      confirmLabel: "Create",
       destructive: false,
     });
   });
@@ -141,7 +141,7 @@ describe("localeDialog", () => {
   it("removes a translation", () => {
     expect(localeDialog({ kind: "remove", locale: "de" }, english)).toMatchObject({
       title: "Remove the German translation?",
-      action: "Remove",
+      confirmLabel: "Remove",
       destructive: true,
     });
   });
@@ -158,7 +158,7 @@ describe("localeDialog", () => {
     );
     expect(localeDialog({ kind: "discard", shared: true, locales: [] }, english)).toMatchObject({
       title: "Discard all changes?",
-      action: "Discard",
+      confirmLabel: "Discard",
       destructive: true,
     });
   });

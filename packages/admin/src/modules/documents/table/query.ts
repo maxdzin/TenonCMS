@@ -1,4 +1,4 @@
-import { parseDate } from "@internationalized/date";
+import { instantAt } from "@/shared/timezones";
 import { PAGE_SIZE } from "@/shared/components/data-table/data-table";
 import type { TableColumn } from "./columns";
 import type { TableFilter } from "./filters";
@@ -28,7 +28,9 @@ const DATE_OPS: Record<string, string> = { on: "eq", after: "gt", before: "lt" }
 
 // Midnight of `day` (`2026-12-01`) in `timeZone`, as an ISO time. `shift` moves it by whole days.
 function startOfDay(day: string, timeZone: string, shift = 0) {
-  return parseDate(day).add({ days: shift }).toDate(timeZone).toISOString();
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + shift);
+  return instantAt(date.toISOString().slice(0, 19), timeZone);
 }
 
 function number(value: string | undefined) {

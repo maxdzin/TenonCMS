@@ -149,14 +149,16 @@ Each of these cost a debugging round. Check here when something behaves strangel
 - `Object.assign(el, { dataset: ... })` throws, because `dataset` is a getter. Use `setAttribute`.
 - `:name` on a `<slot>` sets the slot's name, not a prop. Pass a prop called `name` as `v-bind="{ name, field }"`.
 - vue-i18n compiles messages. `{`, `}`, `@`, `$` and `|` are syntax. Write a literal one as `{'@'}`, and use `|` only between plural forms.
-- Generated shadcn-vue components import icons from the icon library statically, which pulls every icon into the bundle. Replace them with the `Icon` component. The CLI also prepends a Google Fonts `@import` to the stylesheet (remove it). Run the CLI with `pnpm dlx shadcn-vue`: it is not a dependency, because its only runtime part, `tailwind.css`, is copied to `packages/admin/src/shared/shadcn.css`. Copy it again when a new component needs a newer version.
 - The `Icon` component forces its own size, so a size class on it does nothing. Set a font size on its parent.
-- The shadcn `CommandItem` throws outside a `CommandGroup`, and its check mark needs the `group-data-[state=checked]` variant, because reka sets `data-state`.
 - `Icon` loads Lucide icons in groups, from the virtual module `virtual:tenon-icons`: one chunk with the icons the admin uses, and one per first letter with the others. Do not make a chunk per icon. Astro's manifest and Nitro's list of public files name every client file in the server bundle, so 2,181 icon files cost each site 390 KB there. Only current file names load. An old name of a renamed icon, which Lucide keeps only in its index, shows the question mark. The admin bar imports its glyphs one by one from deep paths.
 - `watch(source, cb, { immediate: true, flush: "post" })` runs `cb` during setup, before the template ref exists. To act once a newly mounted element is there, watch the ref too.
-- reka's `CollapsibleContent` keeps newly opened content `hidden` for a frame, and `scrollIntoView` on a hidden element does nothing. `FieldInput` waits until the field has a box.
+- A collapsible keeps newly opened content `hidden` for a frame, and `scrollIntoView` on a hidden element does nothing. `FieldInput` waits until the field has a box.
 - A `<fieldset>` is at least as wide as its content (`min-inline-size: min-content`). The shared `FieldSet` sets `min-w-0`; without it a long row title widens the form, and `scrollIntoView` scrolls the pane sideways, where the editor cannot scroll it back.
-- `AlertDialogAction` closes the dialog before its own click handler runs. A dialog that treats closing as "cancel" MUST confirm with a plain `Button`.
+- Popups of the UI kit render in place, not at the end of `body`. A dialog with a form of its own that opens inside the document form MUST set `:container="body"`: a form inside a form is invalid, and its submit event would reach the outer one.
+- A `Field` of the UI kit gives its name, description, errors and id to every control inside it, also in a dialog that opens from it. For a field with more than one control, use `FieldFrame` with `group`.
+- A dialog marks the page behind it as `inert`. Do not style `inert` to show that a form is read-only.
+- A combobox keeps the items that do not match on the page, as `hidden`. A test that counts items MUST leave them out.
+- Pass `null` or `""` to a controlled `value`, never `undefined`. With `undefined` the component keeps its own state and ignores the owner.
 
 **Styles**
 
@@ -167,7 +169,7 @@ Each of these cost a debugging round. Check here when something behaves strangel
 **Admin bar and shadow DOM**
 
 - Chrome ignores `@property` and `@font-face` in a shadow root's stylesheet. Tailwind v4 initializes its ring, shadow, translate, border-style and animation variables with `@property`, so in the bar they compute to nothing. A PostCSS plugin unwraps the fallback. Web fonts do not load either, so the bar uses system fonts.
-- Inherited properties (font, color, line height) reach a shadow root through its host and beat `:host` rules. The bar resets them with `all: initial` on one wrapper that holds both the bar and the portal target.
-- reka portals teleport to `body` by default, outside the shadow root and its styles. Set the portal target on the config provider.
+- Inherited properties (font, color, line height) reach a shadow root through its host and beat `:host` rules. The bar resets them with `all: initial` on one wrapper that holds the bar and its popups.
+- A popup of the bar stays in the shadow root, because it renders in place. Code that moves something to `body` loses the bar's styles.
 - The bar bundles its own Vue and runs on the host's pages. The admin build MUST compile Vue's production code (`process.env.NODE_ENV` is defined at build). A dev copy sets `globalThis.__VUE_HMR_RUNTIME__` over the host's, and the host's components stop updating in its dev server once an editor is signed in.
 - A background Chrome tab fires no scroll events, animation frames or animations, and gets no real focus or key events. Test hiding on scroll, menus and keyboard in a foreground tab.

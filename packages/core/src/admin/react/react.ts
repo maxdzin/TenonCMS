@@ -1,8 +1,21 @@
-import { createElement, type ComponentType } from "react";
+import { createContext, createElement, useContext, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
-import type { Mount } from "../index";
+import type { Mount, TenonContext } from "../index";
 
 export type { FieldContext, TenonContext, Mount, PageContext } from "../index";
+
+const Tenon = createContext<TenonContext | undefined>(undefined);
+
+/**
+ * The `tenon` of the context, in any component below {@link renderReact}.
+ * On the admin bar it has only `locale` and `reload`.
+ * @example const tenon = useTenon();
+ */
+export function useTenon(): TenonContext {
+  const tenon = useContext(Tenon);
+  if (!tenon) throw new Error("useTenon() needs a component that renderReact() renders.");
+  return tenon;
+}
 
 /**
  * Turns a React component into a {@link Mount}.
@@ -18,9 +31,13 @@ export type { FieldContext, TenonContext, Mount, PageContext } from "../index";
 export function renderReact<Ctx extends object>(Component: ComponentType<Ctx>): Mount<Ctx> {
   return (el, ctx) => {
     const root = createRoot(el);
-    root.render(createElement(Component, ctx));
+    const render = (ctx: Ctx & { tenon?: TenonContext }) =>
+      root.render(
+        createElement(Tenon.Provider, { value: ctx.tenon }, createElement(Component, ctx)),
+      );
+    render(ctx);
     return {
-      update: (ctx) => root.render(createElement(Component, ctx)),
+      update: render,
       unmount: () => root.unmount(),
     };
   };

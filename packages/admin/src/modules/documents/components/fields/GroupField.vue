@@ -13,8 +13,13 @@ import FieldLayout from "./FieldLayout.vue";
 import SeoLengthHint from "./SeoLengthHint.vue";
 import SeoPreview from "./SeoPreview.vue";
 import SharedMarker from "./SharedMarker.vue";
-import { FieldSet, FieldLegend, FieldDescription, FieldError } from "@/shared/components/ui/field";
-import { Separator } from "@/shared/components/ui/separator";
+import {
+  FieldDescription,
+  FieldError,
+  FieldLegend,
+  FieldSet,
+  Separator,
+} from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<"group">>();
 const model = defineModel<any>();
@@ -112,6 +117,6 @@ const placeholders = computed(() => {
         />
       </template>
     </FieldLayout>
-    <FieldError v-if="message">{{ message }}</FieldError>
+    <FieldError match v-if="message">{{ message }}</FieldError>
   </FieldSet>
 </template>

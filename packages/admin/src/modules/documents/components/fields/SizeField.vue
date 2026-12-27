@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FieldProps } from "./types";
 import FieldFrame from "./FieldFrame.vue";
 import NumberInput from "./NumberInput.vue";
-import { ButtonGroup } from "@/shared/components/ui/button-group";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
+import { ButtonGroup, NativeSelect } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<"size">>();
 const model = defineModel<{ value: number; unit: string } | null>();
 const { t } = useI18n();
+// Of its own, because the field gives its id to every control without one.
+const unitId = useId();
 // Kept apart from the value, so a unit picked before the number is typed is not lost.
 const unit = ref(model.value?.unit ?? props.field.units[0]);
 watch(
@@ -43,14 +44,13 @@ function setValue(value: number | null | undefined) {
         @update:model-value="setValue"
       />
       <NativeSelect
+        :id="unitId"
         v-model="unit"
         :disabled="field.readOnly"
         :aria-label="t('size.unit')"
         class="[&_select]:text-muted-foreground [&_select]:hover:text-foreground [&_select]:field-sizing-content [&_select]:rounded-l-none"
       >
-        <NativeSelectOption v-for="u in field.units" :key="u" :value="u">{{
-          u
-        }}</NativeSelectOption>
+        <option v-for="u in field.units" :key="u" :value="u">{{ u }}</option>
       </NativeSelect>
     </ButtonGroup>
   </FieldFrame>

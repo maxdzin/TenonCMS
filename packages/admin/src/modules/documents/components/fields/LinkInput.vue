@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { client, schema } from "@/shared/api";
 import { text } from "@/shared/i18n";
@@ -10,20 +19,22 @@ import { isLinkSuffix } from "../../../../../../core/src/links/runtime/url";
 import { injectLinks } from "@/modules/documents/composables/useLinks";
 import MediaPicker from "@/modules/media/components/MediaPicker.vue";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Switch } from "@/shared/components/ui/switch";
-import { InputGroupAddon, InputGroupButton } from "@/shared/components/ui/input-group";
 import {
+  Button,
   Combobox,
-  ComboboxAnchor,
+  ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
+  ComboboxGroupLabel,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxViewport,
-} from "@/shared/components/ui/combobox";
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  Switch,
+  SwitchThumb,
+} from "tenoncms/admin/ui/vue";
 
 // One combobox: typing searches link targets by title, and text that looks like a URL offers to use it.
 const props = defineProps<{
@@ -50,6 +61,7 @@ const allows = computed(() => {
 const picking = ref(false);
 
 const query = ref("");
+const listing = ref(false);
 const groups = ref<LinkTargets>([]);
 const loading = ref(false);
 const url = computed(() => urlFromText(query.value));
@@ -96,6 +108,13 @@ function search() {
 }
 
 watch(query, search);
+// The list opens as soon as the field is entered, not only while typing.
+const searchBox = useTemplateRef<ComponentPublicInstance>("searchBox");
+function show() {
+  if (listing.value) return;
+  listing.value = true;
+  search();
+}
 onBeforeUnmount(() => {
   requests++;
   clearTimeout(timer);
@@ -233,7 +252,7 @@ function setNewTab(on: boolean) {
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                class="text-muted-foreground opacity-0 group-hover/suffix:opacity-100"
+                class="text-muted-foreground hover:text-foreground opacity-0 group-hover/suffix:opacity-100"
                 :aria-label="t('common.clear')"
                 @mousedown.prevent
                 @click="clearSuffix"
@@ -248,7 +267,7 @@ function setNewTab(on: boolean) {
             variant="outline"
             size="xs"
             :class="[
-              'border-foreground/20! bg-background text-muted-foreground h-6 rounded-sm pr-2 pl-1 opacity-0 group-hover/field:opacity-100',
+              'border-foreground/20! text-muted-foreground hover:text-foreground h-6 rounded-sm pr-2 pl-1 opacity-0 group-hover/field:opacity-100',
               model.reference ? 'text-xs' : 'text-sm',
             ]"
             @click="addSuffix"
@@ -293,47 +312,54 @@ function setNewTab(on: boolean) {
     </Button>
     <Combobox
       v-else
-      ignore-filter
-      open-on-focus
-      open-on-click
+      v-model:query="query"
+      v-model:open="listing"
+      auto-highlight
+      :value="null"
+      :item-to-label="() => ''"
+      :filter="false"
       :disabled="readOnly"
-      @update:model-value="pick"
-      @update:open="(open: boolean) => open && search()"
+      @value-change="pick"
+      @open-change="(on: boolean) => on && search()"
     >
-      <ComboboxAnchor class="w-full">
+      <InputGroup ref="searchBox">
         <ComboboxInput
           :id="id"
-          v-model="query"
           data-testid="link-search"
+          :aria-label="id ? undefined : t(allows.internal ? 'links.search' : 'links.enterUrl')"
           :aria-invalid="invalid"
-          :disabled="readOnly"
           :placeholder="t(allows.internal ? 'links.search' : 'links.enterUrl')"
+          @focus="show"
+          @click="show"
+        />
+        <InputGroupAddon class="ml-0.75">
+          <Icon name="search" class="size-3 shrink-0 opacity-50" />
+        </InputGroupAddon>
+        <InputGroupAddon
+          v-if="allows.file"
+          align="inline-end"
+          class="border-none bg-transparent pr-1"
         >
-          <InputGroupAddon
-            v-if="allows.file"
-            align="inline-end"
-            class="border-none bg-transparent pr-1"
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            :disabled="readOnly"
+            :aria-label="t('media.chooseFile')"
+            :title="t('media.chooseFile')"
+            @click="picking = true"
           >
-            <InputGroupButton
-              size="icon-xs"
-              :disabled="readOnly"
-              :aria-label="t('media.chooseFile')"
-              :title="t('media.chooseFile')"
-              @click="picking = true"
-            >
-              <Icon name="paperclip" />
-            </InputGroupButton>
-          </InputGroupAddon>
-        </ComboboxInput>
-      </ComboboxAnchor>
-      <ComboboxList>
-        <ComboboxViewport>
-          <ComboboxEmpty
-            v-if="allows.internal && !(url && allows.external)"
-            data-testid="link-search-empty"
-          >
-            {{ t(loading ? "common.loading" : "common.noMatches") }}
-          </ComboboxEmpty>
+            <Icon name="paperclip" />
+          </Button>
+        </InputGroupAddon>
+      </InputGroup>
+      <ComboboxContent :anchor="searchBox?.$el">
+        <ComboboxEmpty
+          v-if="allows.internal && !(url && allows.external)"
+          data-testid="link-search-empty"
+        >
+          {{ t(loading ? "common.loading" : "common.noMatches") }}
+        </ComboboxEmpty>
+        <ComboboxList>
           <ComboboxItem v-if="url && allows.external" :value="JSON.stringify(['url', url])">
             <Icon name="link" />
             <span class="truncate">{{ t("links.use", { url }) }}</span>
@@ -342,8 +368,8 @@ function setNewTab(on: boolean) {
             v-for="group in groups"
             :key="group.collection"
             data-testid="link-search-group"
-            :heading="text(group.label)"
           >
+            <ComboboxGroupLabel>{{ text(group.label) }}</ComboboxGroupLabel>
             <ComboboxItem
               v-for="item in group.items"
               :key="item.id"
@@ -357,8 +383,8 @@ function setNewTab(on: boolean) {
             <Icon name="paperclip" />
             {{ t("links.file") }}
           </ComboboxItem>
-        </ComboboxViewport>
-      </ComboboxList>
+        </ComboboxList>
+      </ComboboxContent>
     </Combobox>
     <MediaPicker
       v-if="allows.file"
@@ -370,10 +396,12 @@ function setNewTab(on: boolean) {
     <label class="flex items-center gap-2 text-sm">
       <Switch
         size="sm"
-        :model-value="model?.target === '_blank'"
+        :checked="model?.target === '_blank'"
         :disabled="!model || readOnly"
-        @update:model-value="setNewTab"
-      />
+        @update:checked="setNewTab"
+      >
+        <SwitchThumb />
+      </Switch>
       {{ t("links.newTab") }}
     </label>
   </div>

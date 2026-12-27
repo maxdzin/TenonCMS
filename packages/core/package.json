@@ -101,6 +101,23 @@
       "types": "./dist/admin/react/react.d.mts",
       "default": "./dist/admin/react/react.mjs"
     },
+    "./admin/ui/vue": {
+      "types": "./dist/admin/ui/vue/index.d.mts",
+      "default": "./dist/admin/ui/vue/index.mjs"
+    },
+    "./admin/ui/react": {
+      "types": "./dist/admin/ui/react/index.d.mts",
+      "default": "./dist/admin/ui/react/index.mjs"
+    },
+    "./admin/ui/web": {
+      "types": "./dist/admin/ui/web/index.d.mts",
+      "default": "./dist/admin/ui/web/index.mjs"
+    },
+    "./admin/ui/web/*": {
+      "types": "./dist/admin/ui/web/*.d.mts",
+      "default": "./dist/admin/ui/web/*.mjs"
+    },
+    "./admin/ui/theme.css": "./dist/admin/ui/theme.css",
     "./preview": {
       "types": "./dist/preview/index.d.mts",
       "default": "./dist/preview/index.mjs"

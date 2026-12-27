@@ -1,16 +1,21 @@
 import { useState } from "react";
 import type { PageContext } from "tenoncms/admin";
+import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "tenoncms/admin/ui/react";
 import { API_BASE } from "tenoncms/client";
 import type { Stats as StatsData } from "../../types.ts";
+import { deleteQuote, showRandomQuote } from "../utils/quotes.ts";
 import { stars } from "../utils/stars.ts";
 import { texts } from "../utils/texts.ts";
+import { AddQuote } from "./AddQuote.tsx";
 import { Divider } from "./Divider.tsx";
 import "./tailwind.css";
-
-const getRandomQuote = async (t: ReturnType<typeof texts>) => {
-  const response = await fetch(`${API_BASE}/example/random`, { method: "GET" });
-  alert(response.ok ? `${t("randomResult")}\n\n ${await response.text()}` : t("randomFailed"));
-};
 
 /** The stats page from its `load` data, with a rating chart and some links. */
 export function Stats({ data, tenon }: PageContext<StatsData>) {
@@ -19,19 +24,28 @@ export function Stats({ data, tenon }: PageContext<StatsData>) {
   // The rating whose bar was clicked; clicking it again clears the filter.
   const [rating, setRating] = useState<number>();
   const shown = rating ? data.quotes.filter((q) => q.rating === String(rating)) : data.quotes;
+  const open = (path: string) => tenon.navigate(tenon.base + path);
   return (
     <div className="ex:mx-auto ex:my-5 ex:max-w-200">
-      <p className="ex:mb-4 ex:flex ex:justify-end ex:gap-2">
-        <button className="btn" type="button" onClick={() => tenon.reload()}>
+      <div className="ex:mb-4 ex:flex ex:flex-wrap ex:justify-end ex:gap-2">
+        {/* A handler that returns a promise keeps its button pending. */}
+        <Button variant="outline" onClick={() => tenon.reload()}>
           {t("refresh")}
-        </button>
-        <button className="btn" type="button" onClick={() => getRandomQuote(t)}>
+        </Button>
+        <Button variant="outline" onClick={() => showRandomQuote(tenon)}>
           {t("random")}
-        </button>
-        <a className="btn" href={`${API_BASE}/example/quotes.csv`} download>
+        </Button>
+        {/* The classes of the kit work on any element. */}
+        <a
+          className="tn-button"
+          data-variant="outline"
+          href={`${API_BASE}/example/quotes.csv`}
+          download
+        >
           {t("csv")}
         </a>
-      </p>
+        <AddQuote />
+      </div>
       <Divider />
       <p>{t("summary", { count: data.count, changes: data.changes })}</p>
       <Divider />
@@ -68,7 +82,7 @@ export function Stats({ data, tenon }: PageContext<StatsData>) {
         {shown.map((quote) => (
           <li
             key={quote.id}
-            className="ex:flex ex:items-baseline ex:gap-3 ex:border-b ex:border-neutral-500/15 ex:py-1.5"
+            className="ex:flex ex:items-center ex:gap-3 ex:border-b ex:border-neutral-500/15 ex:py-1"
           >
             <a
               className="ex:min-w-0 ex:flex-1 ex:truncate ex:underline"
@@ -78,6 +92,31 @@ export function Stats({ data, tenon }: PageContext<StatsData>) {
             </a>
             <span className="ex:text-sm ex:opacity-70">{quote.author}</span>
             <span className="ex:tracking-widest ex:text-amber-500">{stars(quote.rating)}</span>
+            <Menu>
+              <MenuTrigger
+                className="tn-button"
+                data-variant="ghost"
+                data-size="icon-sm"
+                aria-label={t("menu", { text: quote.text ?? "" })}
+              >
+                ⋯
+              </MenuTrigger>
+              <MenuContent align="end">
+                <MenuItem onClick={() => open(`/example/quotes/${quote.id}`)}>{t("open")}</MenuItem>
+                <MenuItem onClick={() => open(`/content/collections/quotes/${quote.id}`)}>
+                  {t("edit")}
+                </MenuItem>
+                <MenuSeparator />
+                {/* `void` closes the menu at once. The mark leaves this item to a person when an agent uses the page. */}
+                <MenuItem
+                  destructive
+                  data-agent-confirm={t("deleteTitle")}
+                  onClick={() => void deleteQuote(quote, tenon)}
+                >
+                  {t("delete")}
+                </MenuItem>
+              </MenuContent>
+            </Menu>
           </li>
         ))}
       </ul>

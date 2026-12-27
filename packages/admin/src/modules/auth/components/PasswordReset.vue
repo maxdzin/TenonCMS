@@ -4,8 +4,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { client, CmsError } from "@/shared/api";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { Button, Input } from "tenoncms/admin/ui/vue";
 import AuthCard from "./AuthCard.vue";
 import PasswordInput from "./PasswordInput.vue";
 
@@ -72,9 +71,9 @@ async function submit() {
     </p>
     <template v-else-if="invalid || expired">
       <p role="alert" class="text-destructive text-sm">{{ t("auth.invalidResetLink") }}</p>
-      <Button as-child variant="link" size="xs">
-        <RouterLink to="/forgot-password">{{ t("auth.requestNewLink") }}</RouterLink>
-      </Button>
+      <RouterLink class="tn-button" data-variant="link" data-size="xs" to="/forgot-password">{{
+        t("auth.requestNewLink")
+      }}</RouterLink>
     </template>
     <form v-else class="flex flex-col gap-3" :aria-busy="busy" @submit.prevent="submit">
       <fieldset :disabled="busy" class="flex flex-col gap-3">
@@ -114,16 +113,14 @@ async function submit() {
       </fieldset>
     </form>
     <div class="pt-3 text-center">
-      <Button
-        as-child
-        variant="ghost"
-        size="sm"
-        class="text-muted-foreground hover:text-foreground"
+      <RouterLink
+        data-variant="ghost"
+        data-size="sm"
+        class="tn-button text-muted-foreground hover:text-foreground"
+        to="/login"
       >
-        <RouterLink to="/login">
-          {{ t("auth.backToSignIn") }}
-        </RouterLink>
-      </Button>
+        {{ t("auth.backToSignIn") }}
+      </RouterLink>
     </div>
   </AuthCard>
 </template>

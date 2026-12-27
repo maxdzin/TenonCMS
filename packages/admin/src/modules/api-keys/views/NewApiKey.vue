@@ -5,11 +5,16 @@ import { useRouter } from "vue-router";
 import type { ApiKeyPermissions } from "../../../../../core/src/client";
 import { client } from "@/shared/api";
 import UserPane from "@/modules/users/components/UserPane.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
+import {
+  Button,
+  Card,
+  CardContent,
+  Field,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  NativeSelect,
+} from "tenoncms/admin/ui/vue";
 import PermissionGrid from "../components/PermissionGrid.vue";
 import { EXPIRY_DAYS, apiKeysKey, gridGroups } from "../api-keys";
 
@@ -66,17 +71,18 @@ async function submit() {
                 <Field>
                   <FieldLabel for="new-key-expiry">{{ t("apiKeys.expires") }}</FieldLabel>
                   <NativeSelect id="new-key-expiry" v-model.number="days" class="w-full">
-                    <NativeSelectOption v-for="d in EXPIRY_DAYS" :key="d" :value="d">
+                    <option v-for="d in EXPIRY_DAYS" :key="d" :value="d">
                       {{ d ? t("apiKeys.days", { n: d }) : t("apiKeys.never") }}
-                    </NativeSelectOption>
+                    </option>
                   </NativeSelect>
                 </Field>
               </div>
-              <Field>
-                <FieldLabel>{{ t("apiKeys.access") }}</FieldLabel>
+              <!-- Not a `Field`, which would name every checkbox of the grid. -->
+              <div role="group" class="tn-field" aria-labelledby="new-key-access">
+                <div id="new-key-access" class="tn-field-label">{{ t("apiKeys.access") }}</div>
                 <PermissionGrid v-model="permissions" :groups="groups" />
-                <FieldDescription>{{ t("apiKeys.limits") }}</FieldDescription>
-              </Field>
+                <p class="tn-field-description">{{ t("apiKeys.limits") }}</p>
+              </div>
             </fieldset>
             <p v-if="error" role="alert" class="text-destructive text-sm">{{ error }}</p>
             <Button type="submit" class="justify-self-start" :disabled="busy">

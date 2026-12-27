@@ -1,0 +1,20 @@
+@layer components {
+  .tn-scroll-area {
+    @apply relative;
+  }
+  .tn-scroll-area-viewport {
+    @apply focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:outline-1;
+  }
+  .tn-scroll-area-scrollbar {
+    @apply flex touch-none p-px opacity-0 transition-opacity select-none data-visible:opacity-100;
+    &[data-orientation="vertical"] {
+      @apply w-2.5;
+    }
+    &[data-orientation="horizontal"] {
+      @apply h-2.5 flex-col;
+    }
+  }
+  .tn-scroll-area-thumb {
+    @apply bg-border relative flex-1 rounded-full;
+  }
+}

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Item,
-  ItemContent,
-  ItemTitle,
-  ItemMedia,
-  ItemDescription,
   ItemActions,
-} from "@/shared/components/ui/item";
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "tenoncms/admin/ui/vue";
 import Icon from "@/shared/components/Icon.vue";
 
 // `holder`: the user who holds the edit lock. `lost`: they took it over from this user.

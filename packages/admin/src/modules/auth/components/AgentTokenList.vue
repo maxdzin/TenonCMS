@@ -4,18 +4,19 @@ import { useI18n } from "vue-i18n";
 import { AGENT_TOKEN_DAYS, DAY_IN_SECONDS } from "../../../../../core/src/agent-tokens/types";
 import { client, type AgentToken, type NewAgentToken } from "@/shared/api";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 import {
+  Button,
+  Input,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from "@/shared/components/ui/item";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
-import { Switch } from "@/shared/components/ui/switch";
+  NativeSelect,
+  Switch,
+  SwitchThumb,
+} from "tenoncms/admin/ui/vue";
 import KeyDialog from "@/modules/api-keys/components/KeyDialog.vue";
 import { useAgentList } from "../composables/useAgentList";
 
@@ -72,7 +73,9 @@ function details(token: AgentToken) {
 <template>
   <div class="grid gap-3">
     <label v-if="admin" class="flex items-center gap-2 text-sm">
-      <Switch v-model="everyUser" data-testid="agent-token-all" @update:model-value="reload" />
+      <Switch v-model:checked="everyUser" data-testid="agent-token-all" @update:checked="reload">
+        <SwitchThumb />
+      </Switch>
       {{ t("account.agents.allUsers") }}
     </label>
     <ItemGroup v-if="tokens.length" class="gap-2">
@@ -117,9 +120,9 @@ function details(token: AgentToken) {
         class="shrink-0"
         data-testid="agent-token-expiry"
       >
-        <NativeSelectOption v-for="d in AGENT_TOKEN_DAYS" :key="d" :value="d">
+        <option v-for="d in AGENT_TOKEN_DAYS" :key="d" :value="d">
           {{ t("account.agents.days", { n: d }) }}
-        </NativeSelectOption>
+        </option>
       </NativeSelect>
       <Button
         type="submit"

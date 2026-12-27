@@ -1,0 +1,32 @@
+/* The look of every part. The admin's stylesheet imports this file, so it needs that file's Tailwind and tokens. */
+@import "./utilities.css";
+@import "./button.css";
+@import "./switch.css";
+@import "./checkbox.css";
+@import "./toggle.css";
+@import "./slider.css";
+@import "./input.css";
+@import "./number-input.css";
+@import "./otp-input.css";
+@import "./progress.css";
+@import "./card.css";
+@import "./item.css";
+@import "./avatar.css";
+@import "./scroll-area.css";
+@import "./breadcrumb.css";
+@import "./table.css";
+@import "./pane.css";
+@import "./data-table.css";
+/* These set the size and corners of what they hold, so they MUST come after it. */
+@import "./button-group.css";
+@import "./field.css";
+@import "./tabs.css";
+@import "./popup.css";
+@import "./tooltip.css";
+@import "./popover.css";
+@import "./combobox.css";
+@import "./calendar.css";
+@import "./menu.css";
+@import "./dialog.css";
+@import "./sheet.css";
+@import "./toast.css";

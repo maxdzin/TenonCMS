@@ -1,0 +1,29 @@
+@layer components {
+  .tn-tabs {
+    @apply flex flex-col gap-2;
+  }
+
+  /*
+   * One element is both the frame and the scroller. The fade is a mask, which would fade the frame too, so the
+   * other two mask layers add the border back.
+   */
+  .tn-tabs-list {
+    @apply border-border text-muted-foreground scroll-fade-x scroll-fade-12 flex min-h-12 w-fit max-w-full scrollbar-none items-center justify-start gap-1 overflow-x-auto rounded-xl border p-2 [--scroll-fade-reveal:calc(var(--spacing)*4)];
+    mask:
+      var(--scroll-fade-inline) border-box,
+      linear-gradient(#000 0 0) padding-box,
+      linear-gradient(#000 0 0) border-box;
+    mask-composite: add, exclude;
+  }
+
+  .tn-tabs-tab {
+    @apply focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring text-foreground dark:text-muted-foreground inline-flex h-7.25 flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 data-disabled:pointer-events-none data-disabled:cursor-default data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4;
+  }
+  .tn-tabs-tab[data-selected] {
+    @apply bg-background dark:text-foreground border-border dark:bg-input/30 shadow-sm;
+  }
+
+  .tn-tabs-panel {
+    @apply border-border flex-1 rounded-lg border px-4 py-5 outline-none;
+  }
+}

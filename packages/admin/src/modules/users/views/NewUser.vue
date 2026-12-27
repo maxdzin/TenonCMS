@@ -2,14 +2,22 @@
 import { inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { client, schema } from "@/shared/api";
 import PasswordInput from "@/modules/auth/components/PasswordInput.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import {
+  Button,
+  Card,
+  CardContent,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Tabs,
+  TabsList,
+  TabsTab,
+} from "tenoncms/admin/ui/vue";
 import RoleSelect from "../components/RoleSelect.vue";
 import UserPane from "../components/UserPane.vue";
 import { adminUrl, createUser, sendingInvite, usersKey } from "../users";
@@ -68,12 +76,12 @@ async function submit() {
       <CardContent>
         <form :aria-busy="busy" @submit.prevent="submit">
           <FieldGroup class="gap-6">
-            <Tabs v-model="mode">
+            <Tabs v-model:value="mode">
               <TabsList class="w-full">
-                <TabsTrigger value="invite" class="flex-1">{{ t("users.modeInvite") }}</TabsTrigger>
-                <TabsTrigger value="create" class="flex-1" data-testid="new-user-create-tab">{{
+                <TabsTab value="invite" class="flex-1">{{ t("users.modeInvite") }}</TabsTab>
+                <TabsTab value="create" class="flex-1" data-testid="new-user-create-tab">{{
                   t("users.modeCreate")
-                }}</TabsTrigger>
+                }}</TabsTab>
               </TabsList>
             </Tabs>
             <FieldDescription>

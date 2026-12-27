@@ -1,10 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import type { PageContext } from "tenoncms/admin";
+import {
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 import { API_BASE } from "tenoncms/client";
+import { deleteQuote, showRandomQuote } from "../utils/quotes.ts";
 import { stars } from "../utils/stars.ts";
 import { texts } from "../utils/texts.ts";
 import type { Stats } from "../../types.ts";
+import AddQuote from "./AddQuote.vue";
 
 const props = defineProps<PageContext<Stats>>();
 const t = computed(() => texts(props.tenon.locale));
@@ -20,23 +30,25 @@ const shown = computed(() =>
 );
 const toggle = (n: number) => (rating.value = rating.value === n ? undefined : n);
 
-const getRandomQuote = async () => {
-  const response = await fetch(`${API_BASE}/example/random`, { method: "GET" });
-  alert(
-    response.ok
-      ? `${t.value("randomResult")}\n\n ${await response.text()}`
-      : t.value("randomFailed"),
-  );
-};
+const open = (path: string) => props.tenon.navigate(props.tenon.base + path);
 </script>
 
 <template>
   <div class="stats-wrapper">
-    <p class="links">
-      <button class="btn" type="button" @click="tenon.reload()">{{ t("refresh") }}</button>
-      <button class="btn" type="button" @click="getRandomQuote()">{{ t("random") }}</button>
-      <a class="btn" :href="`${API_BASE}/example/quotes.csv`" download>{{ t("csv") }}</a>
-    </p>
+    <div class="links">
+      <!-- A handler that returns a promise keeps its button pending. -->
+      <Button variant="outline" @click="() => tenon.reload()">{{ t("refresh") }}</Button>
+      <Button variant="outline" @click="() => showRandomQuote(tenon)">{{ t("random") }}</Button>
+      <!-- The classes of the kit work on any element. -->
+      <a
+        class="tn-button"
+        data-variant="outline"
+        :href="`${API_BASE}/example/quotes.csv`"
+        download
+        >{{ t("csv") }}</a
+      >
+      <AddQuote />
+    </div>
     <hr />
     <p>{{ t("summary", { count: data.count, changes: data.changes }) }}</p>
     <hr />
@@ -60,6 +72,29 @@ const getRandomQuote = async () => {
         <a :href="`${tenon.base}/example/quotes/${quote.id}`">{{ quote.text }}</a>
         <span class="meta">{{ quote.author }}</span>
         <span class="stars">{{ stars(quote.rating) }}</span>
+        <Menu>
+          <MenuTrigger
+            class="tn-button"
+            data-variant="ghost"
+            data-size="icon-sm"
+            :aria-label="t('menu', { text: quote.text ?? '' })"
+            >⋯</MenuTrigger
+          >
+          <MenuContent align="end">
+            <MenuItem @click="open(`/example/quotes/${quote.id}`)">{{ t("open") }}</MenuItem>
+            <MenuItem @click="open(`/content/collections/quotes/${quote.id}`)">{{
+              t("edit")
+            }}</MenuItem>
+            <MenuSeparator />
+            <!-- `void` closes the menu at once. The mark leaves this item to a person when an agent uses the page. -->
+            <MenuItem
+              destructive
+              :data-agent-confirm="t('deleteTitle')"
+              @click="void deleteQuote(quote, tenon)"
+              >{{ t("delete") }}</MenuItem
+            >
+          </MenuContent>
+        </Menu>
       </li>
     </ul>
   </div>
@@ -72,6 +107,7 @@ const getRandomQuote = async () => {
 }
 .links {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
   justify-content: flex-end;
@@ -96,9 +132,9 @@ h2 {
 }
 .quotes li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.75rem;
-  padding: 0.375rem 0;
+  padding: 0.25rem 0;
   border-bottom: 1px solid rgb(128 128 128 / 0.15);
 }
 .quotes a {

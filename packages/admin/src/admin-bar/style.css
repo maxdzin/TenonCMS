@@ -1,11 +1,15 @@
+/* First, so that every style wins over the few rules UI SDK adds to the page. */
+@layer ui-sdk;
 @import "tailwindcss" source(none);
 @source "./";
 @source "../shared/components/Icon.vue";
 @source "../shared/components/Themed.vue";
-@source "../shared/components/ui/{dropdown-menu,switch,button}";
-@import "tw-animate-css";
-@import "../shared/shadcn.css";
 @import "../shared/theme.css";
+@import "@tenoncms/admin-ui/styles/utilities.css";
+@import "@tenoncms/admin-ui/styles/button.css";
+@import "@tenoncms/admin-ui/styles/switch.css";
+@import "@tenoncms/admin-ui/styles/popup.css";
+@import "@tenoncms/admin-ui/styles/menu.css";
 @custom-variant dark (&:is(.dark *));
 
 /* Chrome ignores `@font-face` in shadow roots, so the bar uses the system font. */

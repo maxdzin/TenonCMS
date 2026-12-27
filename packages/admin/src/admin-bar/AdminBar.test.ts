@@ -158,11 +158,23 @@ it("renders the untouched built-ins as controls and a replacement by id as the h
   );
 });
 
+it("shows whether live edit is on and asks to change it", async () => {
+  const ctx = context([{ id: "live-edit", label: "Live edit", builtIn: true }]);
+  const current = render(ctx);
+  const control = () => root.querySelector<HTMLElement>("[data-testid=admin-bar-edit-switch]")!;
+  expect(control().getAttribute("aria-checked")).toBe("false");
+
+  control().click();
+  expect(ctx.setEdit).toHaveBeenCalledExactlyOnceWith(true);
+
+  current.value = { ...ctx, edit: true };
+  await nextTick();
+  expect(control().getAttribute("aria-checked")).toBe("true");
+});
+
 describe("dropdown children", () => {
   const open = async () => {
-    root
-      .querySelector<HTMLElement>("[data-testid=admin-bar-menu-trigger]")!
-      .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    root.querySelector<HTMLElement>("[data-testid=admin-bar-menu-trigger]")!.click();
     await vi.waitFor(() =>
       expect(root.querySelector("[data-testid=admin-bar-menu]")).not.toBeNull(),
     );
@@ -220,9 +232,7 @@ describe("dropdown children", () => {
       ]),
     );
     for (const id of ["admin-bar-menu-trigger", "admin-bar-perspective-trigger"]) {
-      root
-        .querySelector<HTMLElement>(`[data-testid=${id}]`)!
-        .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      root.querySelector<HTMLElement>(`[data-testid=${id}]`)!.click();
       await vi.waitFor(() => expect(root.querySelector("[role=menu]")).not.toBeNull());
       await nextTick();
       expect(page.hasAttribute("aria-hidden")).toBe(false);
@@ -278,9 +288,7 @@ describe("language", () => {
     );
     await nextTick();
     expect(labels()).toEqual(["Doku", "Menü", "Leiste ausblenden"]);
-    root
-      .querySelector<HTMLElement>("[data-testid=admin-bar-menu-trigger]")!
-      .dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    root.querySelector<HTMLElement>("[data-testid=admin-bar-menu-trigger]")!.click();
     await vi.waitFor(() =>
       expect(root.querySelector("[data-testid=admin-bar-menu]")?.textContent).toContain("Kind"),
     );

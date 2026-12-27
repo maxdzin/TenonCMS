@@ -5,8 +5,7 @@ import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import type { Text } from "../../../../../core/src/admin/index.d.ts";
 import { client, CmsError } from "@/shared/api";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { Button, Input } from "tenoncms/admin/ui/vue";
 import { text } from "@/shared/i18n";
 import { sessionKey } from "@/shared/options";
 import { useAuthStatus } from "../composables/useAuthStatus";
@@ -102,9 +101,9 @@ async function finish() {
   <AuthCard v-else :title="t('auth.invite.title')" :description="description" :heading="true">
     <template v-if="invalid">
       <p role="alert" class="text-destructive text-sm">{{ t("auth.invite.invalid") }}</p>
-      <Button as-child variant="link" size="xs">
-        <RouterLink to="/login">{{ t("auth.backToSignIn") }}</RouterLink>
-      </Button>
+      <RouterLink class="tn-button" data-variant="link" data-size="xs" to="/login">{{
+        t("auth.backToSignIn")
+      }}</RouterLink>
     </template>
     <form
       v-else-if="invite && status"

@@ -2,15 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Input } from "@/shared/components/ui/input";
+import { Button, Input, Modal } from "tenoncms/admin/ui/vue";
 
 // The secret of a key or an agent token that was just created. It is never shown again.
 defineProps<{
@@ -33,26 +25,26 @@ async function copy(secret: string) {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="w-full max-w-100">
-      <DialogHeader>
-        <DialogTitle>{{ title ?? t("apiKeys.secretTitle", { name }) }}</DialogTitle>
-        <DialogDescription>{{ text ?? t("apiKeys.secretText") }}</DialogDescription>
-      </DialogHeader>
-      <div class="flex gap-2">
-        <Input
-          :model-value="secret"
-          readonly
-          class="font-mono"
-          :aria-label="title ?? t('apiKeys.secretTitle', { name })"
-          data-testid="key-secret"
-          @focus="($event.target as HTMLInputElement).select()"
-        />
-        <Button variant="outline" @click="copy(secret)">
-          <Icon :name="copied ? 'check' : 'copy'" />
-          {{ t(copied ? "common.copied" : "common.copy") }}
-        </Button>
-      </div>
-    </DialogContent>
-  </Dialog>
+  <Modal
+    v-model:open="open"
+    class="max-w-100"
+    :title="title ?? t('apiKeys.secretTitle', { name })"
+    :description="text ?? t('apiKeys.secretText')"
+    :close-label="t('common.close')"
+  >
+    <div class="flex gap-2">
+      <Input
+        :model-value="secret"
+        readonly
+        class="font-mono"
+        :aria-label="title ?? t('apiKeys.secretTitle', { name })"
+        data-testid="key-secret"
+        @focus="($event.target as HTMLInputElement).select()"
+      />
+      <Button variant="outline" @click="copy(secret)">
+        <Icon :name="copied ? 'check' : 'copy'" />
+        {{ t(copied ? "common.copied" : "common.copy") }}
+      </Button>
+    </div>
+  </Modal>
 </template>

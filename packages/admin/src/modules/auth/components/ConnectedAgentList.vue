@@ -2,16 +2,17 @@
 import { useI18n } from "vue-i18n";
 import { client, type ConnectedAgent } from "@/shared/api";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from "@/shared/components/ui/item";
-import { Switch } from "@/shared/components/ui/switch";
+  Switch,
+  SwitchThumb,
+} from "tenoncms/admin/ui/vue";
 import { useAgentList } from "../composables/useAgentList";
 
 const { t, locale } = useI18n();
@@ -49,7 +50,13 @@ function details(agent: ConnectedAgent) {
 <template>
   <div class="grid gap-3">
     <label v-if="admin" class="flex items-center gap-2 text-sm">
-      <Switch v-model="everyUser" data-testid="connected-agent-all" @update:model-value="reload" />
+      <Switch
+        v-model:checked="everyUser"
+        data-testid="connected-agent-all"
+        @update:checked="reload"
+      >
+        <SwitchThumb />
+      </Switch>
       {{ t("account.connectedAgents.allUsers") }}
     </label>
     <ItemGroup v-if="agents.length" class="gap-2">

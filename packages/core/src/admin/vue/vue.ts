@@ -1,7 +1,29 @@
-import { createApp, h, reactive, Suspense, type Component } from "vue";
-import type { Mount } from "../index";
+import {
+  createApp,
+  h,
+  inject,
+  reactive,
+  shallowReactive,
+  Suspense,
+  type Component,
+  type InjectionKey,
+} from "vue";
+import type { Mount, TenonContext } from "../index";
 
 export type { FieldContext, TenonContext, Mount, PageContext } from "../index";
+
+const tenonKey: InjectionKey<TenonContext> = Symbol("tenon");
+
+/**
+ * The `tenon` of the context, in any component below {@link renderVue}. Its `locale` stays current.
+ * On the admin bar it has only `locale` and `reload`.
+ * @example const tenon = useTenon();
+ */
+export function useTenon(): TenonContext {
+  const tenon = inject(tenonKey, undefined);
+  if (!tenon) throw new Error("useTenon() needs a component that renderVue() renders.");
+  return tenon;
+}
 
 /**
  * Turns a Vue component into a {@link Mount}.
@@ -19,7 +41,17 @@ export function renderVue<Ctx extends object>(component: Component): Mount<Ctx> 
   return (el, ctx) => {
     const props = reactive({ ...ctx });
     const app = createApp({ render: () => h(Suspense, null, () => h(component, props)) });
-    app.mount(el);
-    return { update: (ctx) => Object.assign(props, ctx), unmount: () => app.unmount() };
+    // One object for the life of the app, because `inject` runs once.
+    const tenon = shallowReactive({ ...tenonOf(ctx) });
+    app.provide(tenonKey, tenon as TenonContext).mount(el);
+    return {
+      update: (ctx) => {
+        Object.assign(props, ctx);
+        Object.assign(tenon, tenonOf(ctx));
+      },
+      unmount: () => app.unmount(),
+    };
   };
 }
+
+const tenonOf = (ctx: { tenon?: Partial<TenonContext> }) => ctx.tenon;

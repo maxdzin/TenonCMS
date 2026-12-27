@@ -5,9 +5,14 @@ import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { client } from "@/shared/api";
 import { sessionKey } from "@/shared/options";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
+import {
+  Button,
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Input,
+} from "tenoncms/admin/ui/vue";
 import { useAuthStatus } from "../composables/useAuthStatus";
 import { passkeysSupported } from "../passkey";
 import AuthCard from "./AuthCard.vue";

@@ -1,0 +1,76 @@
+/* What popups share. Exit styles belong on `data-ending-style`: only that keeps the element until they finish. */
+@layer components {
+  .tn-tooltip-content,
+  .tn-popover-content,
+  .tn-combobox-content,
+  .tn-menu-content,
+  .tn-dialog-content,
+  .tn-dialog-backdrop,
+  .tn-alert-dialog-content,
+  .tn-alert-dialog-backdrop,
+  .tn-sheet-backdrop {
+    @apply transition-[opacity,scale,translate] duration-100 ease-[ease] motion-reduce:transition-none;
+  }
+  .tn-sheet-content {
+    @apply transition-[opacity,translate] duration-200 ease-in-out motion-reduce:transition-none;
+  }
+  /* A tooltip that follows another one shows at once. */
+  .tn-tooltip-content[data-instant] {
+    @apply transition-none;
+  }
+  /* The dialogs of some libraries switch off the pointer on the page, also for what opens above them. */
+  :is(
+    .tn-dialog-content,
+    .tn-dialog-backdrop,
+    .tn-alert-dialog-content,
+    .tn-alert-dialog-backdrop,
+    .tn-sheet-content,
+    .tn-sheet-backdrop
+  ) {
+    @apply pointer-events-auto;
+  }
+  :is(
+    .tn-tooltip-content,
+    .tn-popover-content,
+    .tn-combobox-content,
+    .tn-menu-content,
+    .tn-dialog-content,
+    .tn-dialog-backdrop,
+    .tn-alert-dialog-content,
+    .tn-alert-dialog-backdrop,
+    .tn-sheet-content,
+    .tn-sheet-backdrop
+  ):is([data-starting-style], [data-ending-style]) {
+    @apply opacity-0;
+  }
+  :is(
+    .tn-tooltip-content,
+    .tn-popover-content,
+    .tn-combobox-content,
+    .tn-menu-content,
+    .tn-dialog-content,
+    .tn-alert-dialog-content
+  ):is([data-starting-style], [data-ending-style]) {
+    @apply scale-95;
+  }
+  /* These open a short way from their trigger. */
+  :is(
+    .tn-tooltip-content,
+    .tn-popover-content,
+    .tn-combobox-content,
+    .tn-menu-content
+  )[data-starting-style] {
+    &:where([data-side="bottom"]) {
+      @apply -translate-y-2;
+    }
+    &:where([data-side="top"]) {
+      @apply translate-y-2;
+    }
+    &:where([data-side="right"]) {
+      @apply -translate-x-2;
+    }
+    &:where([data-side="left"]) {
+      @apply translate-x-2;
+    }
+  }
+}

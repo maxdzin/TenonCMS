@@ -70,6 +70,68 @@ export type TenonContext = {
    * fields, the page and the bar items keep theirs. A no-op for an extension without `load`.
    */
   reload: () => Promise<void>;
+  /**
+   * Shows a short message at the top of the admin, above every dialog.
+   * @example tenon.toast.success("Saved")
+   */
+  toast: ToastFn;
+  /**
+   * Asks a question in the admin's dialog. Resolves to `true` for a yes, and to `false` for everything else, like
+   * Escape or a sign-out. Questions asked meanwhile wait for their turn.
+   * @example if (await tenon.confirm({ title: "Delete the report?", destructive: true })) await remove();
+   */
+  confirm: (question: ConfirmQuestion) => Promise<boolean>;
+};
+
+/** What a message says besides its title. */
+export type ToastOptions = {
+  /** Updates the message with this id while it still shows, instead of adding another one. */
+  id?: string;
+  title?: string;
+  description?: string;
+  /** The color and the icon. `error` interrupts screen readers, and `loading` stays until it is updated. */
+  type?: "default" | "success" | "error" | "info" | "warning" | "loading";
+  /** Milliseconds, 4000 by default. `Infinity` keeps it until it is dismissed. */
+  duration?: number;
+  /** A button, like Undo. It closes the message. A returned promise keeps it open until it settles. */
+  action?: { label: string; onAction?: () => unknown };
+};
+
+type ShowToast = (message: string | ToastOptions, options?: ToastOptions) => string;
+
+/** Shows a message. Every way to show one returns its id. */
+export type ToastFn = ShowToast & {
+  success: ShowToast;
+  error: ShowToast;
+  info: ShowToast;
+  warning: ShowToast;
+  loading: ShowToast;
+  /** Shows `loading` until the promise settles, then the matching message. The returned id is of both. */
+  promise: <T>(
+    promise: Promise<T> | (() => Promise<T>),
+    messages: {
+      loading: string | ToastOptions;
+      success?: string | ToastOptions | ((value: T) => string | ToastOptions);
+      error?: string | ToastOptions | ((error: unknown) => string | ToastOptions);
+    },
+  ) => string;
+  /** Changes a message. Returns `false` when it is gone. */
+  update: (id: string, message: string | ToastOptions) => boolean;
+  dismiss: (id: string) => void;
+};
+
+/** A question for {@link TenonContext.confirm}. */
+export type ConfirmQuestion = {
+  /** The question, like "Delete the report?". */
+  title: string;
+  /** What a yes does. */
+  description?: string;
+  /** The button for yes. "Continue" in the admin language by default. */
+  confirmLabel?: string;
+  /** The button for no. "Cancel" in the admin language by default. */
+  cancelLabel?: string;
+  /** Makes the button for yes red. */
+  destructive?: boolean;
 };
 
 /** Context of a custom field input. */

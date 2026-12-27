@@ -4,7 +4,7 @@ import { refDebounced, useElementVisibility, useStorage } from "@vueuse/core";
 import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { can, canAll } from "@/shared/access";
 import { client, schema } from "@/shared/api";
 import { text } from "@/shared/i18n";
@@ -23,16 +23,17 @@ import {
 } from "@/shared";
 import { useSortableRows } from "@/shared/composables/useSortableRows";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
-import { Button } from "@/shared/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuItemIndicator,
+  MenuSeparator,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 import MediaThumb from "@/modules/media/components/MediaThumb.vue";
 import PublicationStatus from "@/modules/documents/components/PublicationStatus.vue";
 import { useKeptPane } from "@/modules/documents/composables/useKeptPane";
@@ -249,15 +250,16 @@ async function duplicate(id: string) {
   <template v-if="collection">
     <Pane :title="text(collection.label) ?? name" storage-key="collection-list">
       <template #actions>
-        <Button
+        <RouterLink
+          class="tn-button"
           v-if="can(collection, 'create')"
-          as-child
-          variant="ghost"
-          size="icon-sm"
+          data-variant="ghost"
+          data-size="icon-sm"
           :aria-label="t('documents.new')"
+          :to="`${CONTENT}/collections/${name}/new`"
         >
-          <RouterLink :to="`${CONTENT}/collections/${name}/new`"><Icon name="plus" /></RouterLink>
-        </Button>
+          <Icon name="plus" />
+        </RouterLink>
         <PaneMenuOptions
           v-model:sort="sort"
           v-model:layout="layout"
@@ -265,18 +267,21 @@ async function duplicate(id: string) {
           :default-sort="defaultSort"
         >
           <template v-if="layout === 'detailed' && pickable.length">
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>{{ t("pane.fields") }}</DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              v-for="c in pickable"
-              :key="c.key"
-              :model-value="visible.includes(c.key)"
-              :data-testid="`pane-field-${c.key}`"
-              @update:model-value="toggleField(c.key, $event)"
-              @select.prevent
-            >
-              {{ columnLabel(c) }}
-            </DropdownMenuCheckboxItem>
+            <MenuSeparator />
+            <MenuGroup>
+              <MenuGroupLabel>{{ t("pane.fields") }}</MenuGroupLabel>
+              <MenuCheckboxItem
+                v-for="c in pickable"
+                :key="c.key"
+                :value="c.key"
+                :checked="visible.includes(c.key)"
+                :data-testid="`pane-field-${c.key}`"
+                @checked-change="toggleField(c.key, $event)"
+              >
+                {{ columnLabel(c) }}
+                <MenuItemIndicator />
+              </MenuCheckboxItem>
+            </MenuGroup>
           </template>
         </PaneMenuOptions>
       </template>
@@ -317,7 +322,7 @@ async function duplicate(id: string) {
                 tabindex="0"
                 :data-drag-handle="canMove(doc.doc) || undefined"
                 :aria-keyshortcuts="canMove(doc.doc) ? 'Alt+ArrowUp Alt+ArrowDown' : undefined"
-                class="focus-visible:ring-ring/50 cursor-pointer outline-none focus-visible:ring-2 [&_[data-slot=pane-menu-item-end]]:opacity-100"
+                class="focus-visible:ring-ring/50 cursor-pointer outline-none focus-visible:ring-2"
                 :icon="collection.nav?.icon ?? 'file-text'"
                 :subtitle="ago(doc.updatedAt, adminLocale)"
                 :active="route.params.id === doc.id"
@@ -364,24 +369,23 @@ async function duplicate(id: string) {
                 </template>
                 <template #end>
                   <span class="flex items-center gap-2">
-                    <DropdownMenu v-if="can(collection, 'create')">
-                      <DropdownMenuTrigger as-child>
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          :aria-label="t('documents.actions')"
-                          @click.stop
-                          class="transition-opacity data-[state=open]:opacity-100 pointer-fine:opacity-0 pointer-fine:group-focus-within/pane-menu-item:opacity-100 pointer-fine:group-hover/pane-menu-item:opacity-100"
-                        >
-                          <Icon name="ellipsis" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem @select="duplicate(doc.id)">
+                    <Menu v-if="can(collection, 'create')">
+                      <MenuTrigger
+                        data-variant="ghost"
+                        data-size="icon-xs"
+                        :aria-label="t('documents.actions')"
+                        @click.stop
+                        class="tn-button transition-opacity data-open:opacity-100 pointer-fine:opacity-0 pointer-fine:group-focus-within/pane-menu-item:opacity-100 pointer-fine:group-hover/pane-menu-item:opacity-100"
+                      >
+                        <Icon name="ellipsis" />
+                      </MenuTrigger>
+                      <!-- The menu renders inside the row, which is a link. -->
+                      <MenuContent align="end" @click.stop.prevent>
+                        <MenuItem @select="void duplicate(doc.id)">
                           <Icon name="copy" />{{ t("documents.duplicate") }}
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        </MenuItem>
+                      </MenuContent>
+                    </Menu>
                     <span v-if="!doc.translated" class="text-muted-foreground text-xs">
                       {{ t("common.notTranslated") }}
                     </span>

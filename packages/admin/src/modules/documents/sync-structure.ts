@@ -75,6 +75,6 @@ export function structureDialog(counts: StructureCounts, from: string, i18n: I18
   return {
     title: i18n.t("structure.confirmTitle"),
     description: `${lines.length ? lines.join(" ") : i18n.t("structure.noChanges")} ${used}`,
-    action: i18n.t("structure.confirm"),
+    confirmLabel: i18n.t("structure.confirm"),
   };
 }

@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from "vitest";
 import { createApp, h, type App } from "vue";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { i18n } from "@/shared/i18n";
 import DocForm from "./DocForm.vue";
 
-vi.mock("vue-sonner", () => ({ toast: vi.fn() }));
+vi.mock("@/shared/toast", () => ({ toast: vi.fn() }));
 
 let app: App | undefined;
 afterEach(() => {

@@ -4,15 +4,15 @@ import type { Job } from "../../../../../core/src/jobs/types";
 import Icon from "@/shared/components/Icon.vue";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
 import { formatDateTime } from "@/shared/utils";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/shared/components/ui/item";
+} from "tenoncms/admin/ui/vue";
 
 // `job`: the scheduled publish of the active language. It locks the form until it runs or is cancelled.
 // `open`: opens the schedule dialog, where it can be cancelled.

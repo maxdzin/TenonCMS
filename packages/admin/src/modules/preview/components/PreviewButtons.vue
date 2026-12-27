@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { Icon, useLocale } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import WithTooltip from "@/shared/components/WithTooltip.vue";
 import { safeUrl } from "../composables/usePreviewChannel";
 
@@ -37,19 +37,21 @@ async function openPreview() {
 
 <template>
   <!-- The visual editor needs room for the page next to the form. -->
-  <WithTooltip :label="t('nav.visualEditor')">
-    <Button
-      as-child
-      variant="ghost"
-      size="icon-sm"
-      class="max-sm:hidden"
+  <WithTooltip :label="t('nav.visualEditor')" v-slot="{ props: tip }">
+    <RouterLink
+      v-bind="tip"
+      data-variant="ghost"
+      data-size="icon-sm"
+      class="tn-button max-sm:hidden"
       :aria-label="t('nav.visualEditor')"
+      :to="editor"
     >
-      <RouterLink :to="editor"><Icon name="eye" /></RouterLink>
-    </Button>
+      <Icon name="eye" />
+    </RouterLink>
   </WithTooltip>
-  <WithTooltip :label="t('common.preview')">
+  <WithTooltip :label="t('common.preview')" v-slot="{ props: tip }">
     <Button
+      v-bind="tip"
       variant="ghost"
       size="icon-sm"
       :aria-label="t('common.preview')"

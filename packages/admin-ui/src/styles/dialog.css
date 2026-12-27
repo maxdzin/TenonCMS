@@ -1,0 +1,54 @@
+@layer components {
+  .tn-dialog-backdrop,
+  .tn-alert-dialog-backdrop {
+    @apply fixed inset-0 isolate bg-black/10 supports-backdrop-filter:backdrop-blur-xs;
+  }
+  .tn-dialog-content,
+  .tn-alert-dialog-content {
+    @apply bg-popover text-popover-foreground ring-foreground/10 fixed top-1/2 left-1/2 m-0 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border-0 p-4 ring-1 outline-none;
+  }
+  .tn-dialog-content {
+    @apply max-w-[calc(100%-2rem)] text-sm sm:max-w-sm;
+  }
+  .tn-alert-dialog-content {
+    @apply max-w-xs sm:max-w-sm;
+  }
+  .tn-dialog-title {
+    @apply text-base leading-none font-medium;
+  }
+  .tn-alert-dialog-title {
+    @apply text-base font-medium;
+  }
+  .tn-dialog-description,
+  .tn-alert-dialog-description {
+    @apply text-muted-foreground *:[a]:hover:text-foreground text-sm *:[a]:underline *:[a]:underline-offset-3;
+  }
+  .tn-alert-dialog-description {
+    @apply text-balance md:text-pretty;
+  }
+
+  /* Markup only: put the class on any element. */
+  .tn-dialog-header {
+    @apply flex flex-col gap-2;
+  }
+  .tn-alert-dialog-header {
+    @apply grid place-items-center gap-1.5 text-center sm:place-items-start sm:text-left;
+  }
+  .tn-dialog-footer,
+  .tn-alert-dialog-footer {
+    @apply bg-muted/50 -mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t p-4 sm:flex-row sm:justify-end;
+  }
+  /* A close button in the corner. Without an icon inside, it draws a cross. */
+  .tn-dialog-x,
+  .tn-sheet-x {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+    @apply absolute top-2 right-2;
+    &:empty::before {
+      @apply size-[1.2em] bg-current content-[''];
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+  .tn-sheet-x {
+    @apply top-3 right-3;
+  }
+}

@@ -5,14 +5,14 @@ import type { Fields, Layout, Version, VersionWithData } from "@/shared/api";
 import { ago } from "@/shared/utils";
 import { changedKeys, groupByTime } from "@/modules/documents/versions";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Item,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from "@/shared/components/ui/item";
+} from "tenoncms/admin/ui/vue";
 import DocForm from "./DocForm.vue";
 
 // The history of a document or global in the active language. A version opens in the form, read-only, with the
@@ -42,7 +42,7 @@ const error = ref("");
 const dot =
   "size-2 shrink-0 rounded-full data-[status=published]:bg-emerald-500 data-[status=draft]:bg-amber-500 data-[status=unpublished]:bg-muted-foreground";
 const header =
-  "mx-auto w-full max-w-2xl px-6 pt-6 pb-8 group-data-[expanded=true]/pane:max-w-none sm:px-8";
+  "mx-auto w-full max-w-2xl px-6 pt-6 pb-8 group-data-expanded/pane:max-w-none sm:px-8";
 const byline = (v: Version) =>
   t("versions.byline", {
     name: v.user ? v.user.name || t("documents.someone") : t("versions.server"),
@@ -110,20 +110,19 @@ const restore = () => attempt(() => props.restore(open.value!.id));
         <h1 class="mt-4 text-3xl font-semibold tracking-tight">{{ t("documents.history") }}</h1>
       </header>
       <div
-        class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 pb-12 group-data-[expanded=true]/pane:max-w-none sm:px-8"
+        class="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 pb-12 group-data-expanded/pane:max-w-none sm:px-8"
       >
         <section v-for="g in groups" :key="g.group">
           <h2 class="text-muted-foreground mb-1 px-3 text-xs font-medium">
             {{ t(`versions.groups.${g.group}`) }}
           </h2>
           <ItemGroup class="gap-1">
-            <Item
+            <button
               v-for="v in g.items"
               :key="v.id"
-              as="button"
               type="button"
-              size="sm"
-              class="hover:bg-muted text-left"
+              class="tn-item hover:bg-muted text-left"
+              data-size="sm"
               :disabled="busy"
               @click="show(v.id)"
             >
@@ -133,7 +132,7 @@ const restore = () => attempt(() => props.restore(open.value!.id));
                 <ItemDescription>{{ byline(v) }}</ItemDescription>
               </ItemContent>
               <Icon name="chevron-right" class="text-muted-foreground" />
-            </Item>
+            </button>
           </ItemGroup>
         </section>
         <p v-if="!busy && !versions.length" class="text-muted-foreground text-sm">

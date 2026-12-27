@@ -1,0 +1,56 @@
+/* Markup only: put these classes on any element. */
+@layer components {
+  .tn-item {
+    @apply focus-visible:border-ring focus-visible:ring-ring/50 [a]:hover:bg-muted flex w-full flex-wrap items-center rounded-lg border border-transparent text-sm transition-colors duration-100 outline-none focus-visible:ring-3;
+  }
+  .tn-item:where([data-variant="outline"]) {
+    @apply border-border;
+  }
+  .tn-item:where([data-variant="muted"]) {
+    @apply bg-muted/50;
+  }
+  .tn-item:where(:not([data-size="xs"])) {
+    @apply gap-2.5 px-3 py-2.5;
+  }
+  .tn-item:where([data-size="xs"]) {
+    @apply gap-2 px-2.5 py-2;
+  }
+
+  .tn-item-group {
+    @apply flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2;
+  }
+  .tn-item-media {
+    @apply flex shrink-0 items-center justify-center gap-2 [&_svg]:pointer-events-none;
+    &:where([data-variant="image"]) {
+      @apply size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover;
+    }
+  }
+  .tn-item:has(.tn-item-description) .tn-item-media {
+    @apply translate-y-0.5 self-start;
+  }
+  .tn-item:where([data-size="sm"]) .tn-item-media[data-variant="image"] {
+    @apply size-8;
+  }
+  .tn-item:where([data-size="xs"]) .tn-item-media[data-variant="image"] {
+    @apply size-6;
+  }
+  .tn-item-content {
+    @apply flex flex-1 flex-col gap-0.5;
+    & + & {
+      @apply flex-none;
+    }
+  }
+  .tn-item-title {
+    @apply line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug underline-offset-4;
+  }
+  .tn-item-description {
+    @apply text-muted-foreground [&>a:hover]:text-primary line-clamp-2 text-left text-sm leading-normal font-normal [&>a]:underline [&>a]:underline-offset-4;
+  }
+  .tn-item-actions {
+    @apply flex items-center gap-2;
+  }
+  .tn-item-header,
+  .tn-item-footer {
+    @apply flex basis-full items-center justify-between gap-2;
+  }
+}

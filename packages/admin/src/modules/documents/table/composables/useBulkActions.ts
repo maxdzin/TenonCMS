@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import type { BulkAction } from "../../../../../../core/src/collections/endpoints/bulk.endpoint";
 import type { LinkedReference } from "../../../../../../core/src/errors";
 import { client } from "@/shared/api";
@@ -20,9 +21,6 @@ export function useBulkActions(
 ) {
   const { t } = useI18n();
   const busy = ref(false);
-  // The dialog closes before its confirm handler runs, so the ids wait here.
-  const deleting = ref<string[]>([]);
-  const confirming = ref(false);
 
   async function bulk(action: BulkAction, ids: string[]) {
     busy.value = true;
@@ -53,10 +51,15 @@ export function useBulkActions(
     }
   }
 
-  function askDelete(ids: string[]) {
-    deleting.value = ids;
-    confirming.value = true;
+  async function askDelete(ids: string[]) {
+    const confirmed = await confirm({
+      title: t("table.deleteTitle", { count: ids.length }, ids.length),
+      description: t("table.deleteText"),
+      confirmLabel: t("common.delete"),
+      destructive: true,
+    });
+    if (confirmed) await bulk("delete", ids);
   }
 
-  return { busy, bulk, deleting, confirming, askDelete };
+  return { busy, bulk, askDelete };
 }

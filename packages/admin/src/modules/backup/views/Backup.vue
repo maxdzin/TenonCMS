@@ -2,7 +2,8 @@
 import { useHead } from "@unhead/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import { type ImportMode, readArchiveManifest } from "../../../../../core/src/transfer/format";
 import { client, CmsError, schema } from "@/shared/api";
 import { text } from "@/shared/i18n";
@@ -11,19 +12,22 @@ import { allColumns } from "@/modules/documents/table/columns";
 import { useCsvExport } from "@/modules/documents/table/composables/useCsvExport";
 import { useCsvSeparator } from "@/shared/composables/useCsvSeparator";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/shared/components/ui/card";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
-import { Switch } from "@/shared/components/ui/switch";
-import ConfirmDialog from "@/modules/users/components/ConfirmDialog.vue";
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  NativeSelect,
+  Switch,
+  SwitchThumb,
+} from "tenoncms/admin/ui/vue";
 
 const { t } = useI18n();
 useHead({ title: () => t("nav.backup") });
@@ -79,14 +83,6 @@ const file = ref<File>();
 const fileInput = ref<HTMLInputElement>();
 const busy = ref(false);
 const progress = ref<number>();
-const confirming = ref(false);
-// The collections and globals of the file that the schema here does not have. The import leaves their content out.
-const unknown = ref<string[]>([]);
-const confirmText = computed(() => {
-  const text = t(`backup.confirm.${mode.value}`);
-  if (!unknown.value.length) return text;
-  return `${t("backup.skipped", { names: unknown.value.join(", ") })} ${text}`;
-});
 
 function pick(event: Event) {
   file.value = (event.target as HTMLInputElement).files?.[0];
@@ -95,25 +91,36 @@ function pick(event: Event) {
 // A file without a readable manifest goes on to the import, which says what is wrong with it.
 async function review() {
   if (!file.value) return;
+  // The collections and globals of the file that the schema here does not have. The import leaves their content out.
+  let unknown: string[];
   try {
     const manifest = await readArchiveManifest(file.value);
     const check =
       manifest && (await client.checkImport(manifest, { mode: mode.value, skipUnknown: true }));
-    unknown.value = check?.unknown ?? [];
-    confirming.value = true;
+    unknown = check?.unknown ?? [];
   } catch (e) {
     toast.error((e as Error).message);
+    return;
   }
+
+  const text = t(`backup.confirm.${mode.value}`);
+  const confirmed = await confirm({
+    title: t("backup.confirmTitle"),
+    description: unknown.length
+      ? `${t("backup.skipped", { names: unknown.join(", ") })} ${text}`
+      : text,
+    confirmLabel: t("backup.restoreAction"),
+    destructive: mode.value === "replace",
+  });
+  if (confirmed) await restore(file.value, unknown.length > 0);
 }
 
-async function restore() {
-  if (!file.value) return;
-  confirming.value = false;
+async function restore(archive: File, skipUnknown: boolean) {
   busy.value = true;
   try {
-    const counts = await client.import(file.value, {
+    const counts = await client.import(archive, {
       mode: mode.value,
-      skipUnknown: unknown.value.length > 0,
+      skipUnknown,
       onProgress: ({ loaded, total }) => (progress.value = Math.round((loaded / total) * 100)),
     });
     toast.success(t("backup.restored", { documents: counts.cms_documents, media: counts.media }));
@@ -144,7 +151,9 @@ const restoreLabel = computed(() => {
       <CardContent>
         <FieldGroup class="gap-6">
           <label v-if="hasMedia" class="flex items-center gap-2 text-sm">
-            <Switch v-model="withMedia" />
+            <Switch v-model:checked="withMedia">
+              <SwitchThumb />
+            </Switch>
             {{ t("backup.includeMedia") }}
           </label>
           <Button class="justify-self-start" :disabled="exporting" @click="download">
@@ -170,9 +179,9 @@ const restoreLabel = computed(() => {
               class="w-full"
               data-testid="csv-collection"
             >
-              <NativeSelectOption v-for="[name, c] in collections" :key="name" :value="name">
+              <option v-for="[name, c] in collections" :key="name" :value="name">
                 {{ text(c.label) ?? name }}
-              </NativeSelectOption>
+              </option>
             </NativeSelect>
           </Field>
           <Field>
@@ -183,7 +192,7 @@ const restoreLabel = computed(() => {
               maxlength="1"
               placeholder=","
               autocomplete="off"
-              class="w-12 font-mono"
+              class="font-mono"
               data-testid="csv-separator"
               @focus="($event.target as HTMLInputElement).select()"
             />
@@ -232,9 +241,9 @@ const restoreLabel = computed(() => {
               <Field>
                 <FieldLabel for="backup-mode">{{ t("backup.mode") }}</FieldLabel>
                 <NativeSelect id="backup-mode" v-model="mode" class="w-full">
-                  <NativeSelectOption v-for="m in modes" :key="m" :value="m">
+                  <option v-for="m in modes" :key="m" :value="m">
                     {{ t(`backup.modes.${m}`) }}
-                  </NativeSelectOption>
+                  </option>
                 </NativeSelect>
                 <FieldDescription>{{ t(`backup.modeHints.${mode}`) }}</FieldDescription>
               </Field>
@@ -254,14 +263,5 @@ const restoreLabel = computed(() => {
     </Card>
 
     <p class="text-muted-foreground text-sm">{{ t("backup.notIncluded") }}</p>
-
-    <ConfirmDialog
-      v-model:open="confirming"
-      :title="t('backup.confirmTitle')"
-      :text="confirmText"
-      :action="t('backup.restoreAction')"
-      :destructive="mode === 'replace'"
-      @confirm="restore"
-    />
   </div>
 </template>

@@ -1,0 +1,22 @@
+import { alertDialogContract } from "../contract/alert-dialog.contract";
+import "./index";
+import { controlsContract } from "../contract/controls.contract";
+import { dialogContract } from "../contract/dialog.contract";
+import { menuContract } from "../contract/menu.contract";
+import { popupsContract } from "../contract/popups.contract";
+import { switchContract } from "../contract/switch.contract";
+import { tabsContract } from "../contract/tabs.contract";
+import { toastContract } from "../contract/toast.contract";
+import { toolbarContract } from "../contract/toolbar.contract";
+import { createConfirm, createToaster } from "./index";
+import { web } from "./render-contract";
+
+switchContract("web", web);
+tabsContract("web", web);
+menuContract("web", web);
+dialogContract("web", web);
+toolbarContract("web", web);
+alertDialogContract("web", web, createConfirm);
+toastContract("web", web, createToaster);
+controlsContract("web", web);
+popupsContract("web", web);

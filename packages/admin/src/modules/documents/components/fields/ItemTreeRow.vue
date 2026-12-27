@@ -14,7 +14,7 @@ import {
 import { injectItemTree, useItemNames } from "@/modules/documents/composables/useItemTree";
 import { injectLinks } from "@/modules/documents/composables/useLinks";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import ItemTreeMenu from "./ItemTreeMenu.vue";
 
 // One row of a tree field: drag handle, chevron, title with its link, error marker and menu. A click opens the sheet.

@@ -69,13 +69,13 @@ export function localeDialog(dialog: Dialog, { t, locale }: I18n) {
       ? {
           title: t("locales.overwriteTitle", { to }),
           description: t("locales.overwriteText", { from }),
-          action: t("locales.overwrite"),
+          confirmLabel: t("locales.overwrite"),
           destructive: true,
         }
       : {
           title: t("locales.createTitle", { to, from }),
           description: t("locales.createText", { from }),
-          action: t("locales.create"),
+          confirmLabel: t("locales.create"),
           destructive: false,
         };
   }
@@ -83,7 +83,7 @@ export function localeDialog(dialog: Dialog, { t, locale }: I18n) {
     return {
       title: t("locales.removeTitle", { locale: name(dialog.locale) }),
       description: t("locales.removeText"),
-      action: t("locales.remove"),
+      confirmLabel: t("locales.remove"),
       destructive: true,
     };
 
@@ -96,7 +96,7 @@ export function localeDialog(dialog: Dialog, { t, locale }: I18n) {
     description: !count
       ? t("locales.discardShared")
       : t(dialog.shared ? "locales.discardSharedAnd" : "locales.discardDrafts", { names }, count),
-    action: t("locales.discard"),
+    confirmLabel: t("locales.discard"),
     destructive: true,
   };
 }

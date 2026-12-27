@@ -2,14 +2,14 @@
 import { DeletionCancelled } from "@/shared/linked-deletion";
 import { computed, provide, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { defineShortcuts } from "@/shared/composables/defineShortcuts";
 import { CmsError, type Data, type Field, type Fields, type Layout } from "@/shared/api";
 import { onLocaleFlush } from "@/shared/composables/useLocale";
 import { active, structureKey, normalize } from "@/modules/documents/fields";
 import { untranslatedIds } from "@/modules/documents/sync-structure";
 import { ago } from "@/shared/utils";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import FieldInput from "./FieldInput.vue";
 import PublishButton from "./PublishButton.vue";
 import FieldLayout from "./fields/FieldLayout.vue";
@@ -239,7 +239,8 @@ async function discard() {
     @focusout="drafts && autosave.flush()"
   >
     <div
-      class="mx-auto flex w-full max-w-2xl flex-col px-6 pb-12 group-data-[expanded=true]/pane:max-w-none inert:opacity-60 sm:px-8"
+      class="mx-auto flex w-full max-w-2xl flex-col px-6 pb-12 group-data-expanded/pane:max-w-none sm:px-8"
+      :class="scheduledAt && 'opacity-60'"
       :inert="!!scheduledAt"
     >
       <FieldLayout

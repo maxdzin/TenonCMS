@@ -3,8 +3,7 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Block } from "@/shared/api";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { DialogTrigger } from "@/shared/components/ui/dialog";
+import { Button, DialogTrigger } from "tenoncms/admin/ui/vue";
 import BlockPicker from "./BlockPicker.vue";
 
 defineProps<{
@@ -25,10 +24,13 @@ const picking = ref(false);
     :label="label"
     @pick="emit('add', $event)"
   >
-    <DialogTrigger as-child>
-      <Button type="button" variant="outline" class="w-full" size="lg" :disabled="disabled">
-        <Icon name="plus" />{{ t("items.add", { label: label }) }}
-      </Button>
+    <DialogTrigger
+      class="tn-button w-full"
+      data-variant="outline"
+      data-size="lg"
+      :disabled="disabled"
+    >
+      <Icon name="plus" />{{ t("items.add", { label: label }) }}
     </DialogTrigger>
   </BlockPicker>
   <Button

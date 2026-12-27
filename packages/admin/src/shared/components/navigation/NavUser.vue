@@ -8,20 +8,22 @@ import { adminLocaleNames, useAdminLocale } from "@/shared/i18n";
 import { sessionKey } from "@/shared/options";
 import { loadAuthStatus } from "@/modules/auth/composables/useAuthStatus";
 import { passkeysSupported } from "@/modules/auth/passkey";
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 
 const { t } = useI18n();
 const { user, signOut } = inject(sessionKey)!;
@@ -69,15 +71,15 @@ const initials = computed(() =>
 </script>
 
 <template>
-  <DropdownMenu v-if="user">
-    <DropdownMenuTrigger class="rounded-lg" :aria-label="user.name">
+  <Menu v-if="user">
+    <MenuTrigger class="rounded-lg" :aria-label="user.name">
       <Avatar class="size-7 rounded-lg">
         <AvatarImage v-if="user.image" :src="user.image" :alt="user.name" />
         <AvatarFallback class="rounded-lg text-xs">{{ initials }}</AvatarFallback>
       </Avatar>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent class="min-w-56 rounded-lg" side="bottom" align="end" :side-offset="4">
-      <DropdownMenuLabel class="p-0 font-normal">
+    </MenuTrigger>
+    <MenuContent class="min-w-56 rounded-lg" side="bottom" align="end" :side-offset="4">
+      <div class="text-muted-foreground text-xs">
         <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
           <Avatar class="h-8 w-8 rounded-lg">
             <AvatarImage v-if="user.image" :src="user.image" :alt="user.name" />
@@ -88,37 +90,39 @@ const initials = computed(() =>
             <span class="truncate text-xs">{{ user.email }}</span>
           </div>
         </div>
-      </DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <DropdownMenuRadioGroup v-model="theme">
-        <DropdownMenuRadioItem v-for="mode in themes" :key="mode.value" :value="mode.value">
+      </div>
+      <MenuSeparator />
+      <MenuRadioGroup v-model:value="theme">
+        <MenuRadioItem close-on-select v-for="mode in themes" :key="mode.value" :value="mode.value">
           <Icon :name="mode.icon" />
           {{ t(mode.label) }}
-        </DropdownMenuRadioItem>
-      </DropdownMenuRadioGroup>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
+          <MenuItemIndicator />
+        </MenuRadioItem>
+      </MenuRadioGroup>
+      <MenuSub>
+        <MenuSubTrigger>
           <Icon name="languages" />
           {{ t("nav.interfaceLanguage") }}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>
-          <DropdownMenuRadioGroup v-model="locale">
-            <DropdownMenuRadioItem v-for="code in locales" :key="code" :value="code">
+        </MenuSubTrigger>
+        <MenuSubContent>
+          <MenuRadioGroup v-model:value="locale">
+            <MenuRadioItem close-on-select v-for="code in locales" :key="code" :value="code">
               {{ adminLocaleNames[code] }}
-            </DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem @select="settings = true">
+              <MenuItemIndicator />
+            </MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuSubContent>
+      </MenuSub>
+      <MenuSeparator />
+      <MenuItem @select="settings = true">
         <Icon name="user-cog" />
         {{ t("account.settings") }}
-      </DropdownMenuItem>
-      <DropdownMenuItem @select="signOut">
+      </MenuItem>
+      <MenuItem @select="void signOut()">
         <Icon name="log-out" />
         {{ t("nav.logOut") }}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+      </MenuItem>
+    </MenuContent>
+  </Menu>
   <UserSettings v-if="user && opened" v-model:open="settings" :recovery="recovery" />
 </template>

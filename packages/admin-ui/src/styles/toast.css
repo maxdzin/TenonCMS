@@ -1,0 +1,115 @@
+@layer components {
+  .tn-toast-region {
+    --tn-gap: 14px;
+    --tn-inset: 24px;
+    height: var(--toast-front-height);
+    /* The dialogs of some libraries switch off the pointer on the page. Toasts are above them. */
+    @apply pointer-events-auto w-[356px] font-sans outline-none max-[600px]:w-[calc(100vw-2rem)] max-[600px]:[--tn-inset:16px];
+
+    &[data-side="top"] {
+      --tn-lift: 1;
+      top: calc(var(--tn-inset) + env(safe-area-inset-top, 0px));
+    }
+    &[data-side="bottom"] {
+      --tn-lift: -1;
+      bottom: calc(var(--tn-inset) + var(--keyboard-inset, 0px) + env(safe-area-inset-bottom, 0px));
+    }
+    &[data-align="start"] {
+      inset-inline-start: var(--tn-inset);
+    }
+    &[data-align="end"] {
+      inset-inline-end: var(--tn-inset);
+    }
+    &[data-expanded] {
+      height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * var(--tn-gap));
+    }
+  }
+
+  .tn-toast {
+    --tn-y: calc(var(--tn-lift) * var(--toast-index) * var(--tn-gap));
+    z-index: calc(100 - var(--toast-index));
+    height: var(--toast-height);
+    translate: var(--toast-swipe-x, 0px) calc(var(--tn-y) + var(--toast-swipe-y, 0px));
+    scale: calc(1 - var(--toast-index) * 0.05);
+    @apply bg-popover text-popover-foreground absolute inset-x-0 flex items-center gap-1.5 rounded-[8px] border p-4 text-[13px] wrap-anywhere shadow-[0_4px_12px_rgb(0_0_0/0.1)] transition-[translate,scale,opacity,height] duration-400 ease-[ease] outline-none focus-visible:shadow-[0_4px_12px_rgb(0_0_0/0.1),0_0_0_2px_rgb(0_0_0/0.2)] motion-reduce:transition-none;
+
+    .tn-toast-region[data-side="top"] & {
+      @apply top-0;
+    }
+    .tn-toast-region[data-side="bottom"] & {
+      @apply bottom-0;
+    }
+
+    /* Behind the newest one, a toast shows only its edge. */
+    &:not([data-front], [data-expanded]) {
+      height: var(--toast-front-height);
+      &::before,
+      & > * {
+        @apply opacity-0;
+      }
+    }
+    &[data-expanded] {
+      --tn-y: calc(var(--tn-lift) * (var(--toast-offset) + var(--toast-index) * var(--tn-gap)));
+      scale: 1;
+    }
+    /* Keeps the stack open while the pointer crosses the gap to the next toast. */
+    &[data-expanded]::after {
+      @apply absolute inset-x-0 bottom-full h-[15px] content-[''];
+    }
+
+    &[data-starting-style] {
+      @apply opacity-0 transition-none;
+    }
+    &[data-ending-style] {
+      @apply opacity-0 duration-200;
+    }
+    &:is([data-starting-style], [data-ending-style])[data-front] {
+      --tn-y: calc(var(--tn-lift) * -100%);
+    }
+    &[data-swiping] {
+      @apply transition-none;
+    }
+  }
+
+  .tn-toast[data-type="success"] {
+    @apply border-[hsl(145_92%_87%)] bg-[hsl(143_85%_96%)] text-[hsl(140_100%_27%)] dark:border-[hsl(147_100%_12%)] dark:bg-[hsl(150_100%_6%)] dark:text-[hsl(150_86%_65%)];
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z'/%3E%3C/svg%3E");
+  }
+  .tn-toast[data-type="error"] {
+    @apply border-[hsl(359_100%_94%)] bg-[hsl(359_100%_97%)] text-[hsl(360_100%_45%)] dark:border-[hsl(357_89%_16%)] dark:bg-[hsl(358_76%_10%)] dark:text-[hsl(358_100%_81%)];
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z'/%3E%3C/svg%3E");
+  }
+  .tn-toast[data-type="info"] {
+    @apply border-[hsl(221_91%_93%)] bg-[hsl(208_100%_97%)] text-[hsl(210_92%_45%)] dark:border-[hsl(223_43%_17%)] dark:bg-[hsl(215_100%_6%)] dark:text-[hsl(216_87%_65%)];
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z'/%3E%3C/svg%3E");
+  }
+  .tn-toast[data-type="warning"] {
+    @apply border-[hsl(49_91%_84%)] bg-[hsl(49_100%_97%)] text-[hsl(31_92%_45%)] dark:border-[hsl(60_100%_9%)] dark:bg-[hsl(64_100%_6%)] dark:text-[hsl(46_87%_65%)];
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z'/%3E%3C/svg%3E");
+  }
+  .tn-toast[data-type="loading"] {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E");
+  }
+  /* The icon of the type. It is a little larger than its place, as in the design it comes from. */
+  .tn-toast:not([data-type="default"])::before {
+    @apply -my-0.5 mr-px -ml-1 size-5 shrink-0 bg-current content-[''];
+    mask: var(--tn-icon) center / contain no-repeat;
+  }
+  .tn-toast[data-type="loading"]::before {
+    @apply my-0 mr-1 -ml-0.75 size-4 animate-spin;
+  }
+
+  /* Markup only: around the title and the description. */
+  .tn-toast-body {
+    @apply flex min-w-0 flex-col gap-0.5;
+  }
+  .tn-toast-title {
+    @apply leading-normal font-medium;
+  }
+  .tn-toast-description {
+    @apply leading-[1.4] font-normal;
+  }
+  .tn-toast-action {
+    @apply bg-popover-foreground text-popover ml-auto flex h-6 shrink-0 cursor-pointer items-center rounded-[4px] px-2 text-xs font-medium outline-none focus-visible:shadow-[0_0_0_2px_rgb(0_0_0/0.4)] aria-disabled:opacity-50;
+  }
+}

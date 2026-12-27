@@ -1,0 +1,98 @@
+@layer components {
+  .tn-input,
+  .tn-textarea,
+  .tn-number-input-control,
+  :where(.tn-native-select) > select {
+    @apply border-input dark:bg-input/30 placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 w-full rounded-lg border bg-transparent px-2.5 text-base transition-colors outline-none focus-visible:ring-3 disabled:cursor-not-allowed aria-invalid:ring-3 md:text-sm;
+  }
+  :is(.tn-input, .tn-textarea, .tn-number-input-control):disabled {
+    @apply bg-input/50 dark:bg-input/80 opacity-50;
+  }
+  .tn-input,
+  .tn-number-input-control {
+    @apply h-9 min-w-0 py-1 disabled:pointer-events-none;
+  }
+  .tn-input {
+    @apply file:text-foreground file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium;
+  }
+  .tn-textarea {
+    @apply flex field-sizing-content min-h-16 py-2;
+  }
+
+  /* The arrow sits on the element around the select, because a select has no `::after`. */
+  .tn-native-select {
+    @apply relative inline-block w-fit has-[select:disabled]:opacity-50;
+    &::after {
+      --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      @apply bg-muted-foreground pointer-events-none absolute top-1/2 right-2.5 size-[1.2em] -translate-y-1/2 content-[''];
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+    & > select {
+      @apply dark:hover:bg-input/50 h-9 min-w-0 appearance-none py-1 pr-8 text-sm select-none disabled:pointer-events-none;
+    }
+    & option,
+    & optgroup {
+      @apply bg-[Canvas] text-[CanvasText];
+    }
+    &:where([data-size="sm"]) > select {
+      @apply h-7 rounded-[min(var(--radius-md),10px)] py-0.5;
+    }
+  }
+
+  /* An input with text or buttons at its sides. The group draws the border, and the input inside has none. */
+  .tn-input-group {
+    @apply border-input dark:bg-input/30 relative flex h-9 w-full min-w-0 items-center rounded-lg border transition-colors outline-none;
+    & > :is(.tn-input, .tn-textarea) {
+      @apply flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 dark:bg-transparent;
+    }
+    & > .tn-textarea {
+      @apply resize-none py-2;
+    }
+    &:has(> :is(.tn-input, .tn-textarea):focus-visible) {
+      @apply border-ring ring-ring/50 ring-3;
+    }
+    &:has([aria-invalid="true"]) {
+      @apply border-destructive ring-destructive/20 dark:ring-destructive/40 ring-3;
+    }
+    &:has(:disabled) {
+      @apply bg-input/50 dark:bg-input/80 opacity-50;
+    }
+    &:has(> .tn-textarea),
+    &:has(> [data-align^="block"]) {
+      @apply h-auto;
+    }
+    &:has(> [data-align^="block"]) {
+      @apply flex-col;
+    }
+    &:has(> [data-align="block-start"]) > input {
+      @apply pb-3;
+    }
+    &:has(> [data-align="block-end"]) > input {
+      @apply pt-3;
+    }
+    &:has(> .tn-input-group-addon:is(:not([data-align]), [data-align="inline-start"])) > input {
+      @apply pl-1.5;
+    }
+    &:has(> [data-align="inline-end"]) > input {
+      @apply pr-1.5;
+    }
+  }
+  .tn-input-group-addon {
+    @apply bg-muted text-muted-foreground flex h-7 cursor-text items-center justify-center gap-2 py-1.5 text-sm select-none [&>svg:not([class*=size-])]:size-4;
+    & > .tn-button {
+      @apply rounded-[calc(var(--radius)-3px)];
+    }
+    &:where(:not([data-align]), [data-align="inline-start"]) {
+      @apply border-input order-first rounded-l-md border-r pr-1.5 pl-2 has-[>button]:ml-[-0.3rem];
+    }
+    &:where([data-align="inline-end"]) {
+      @apply border-input order-last rounded-r-md border-l pr-2 pl-1.5 has-[>button]:mr-0.5;
+    }
+    &:where([data-align="block-start"]) {
+      @apply order-first w-full justify-start px-2.5 pt-2;
+    }
+    &:where([data-align="block-end"]) {
+      @apply order-last w-full justify-start px-2.5 pb-2;
+    }
+  }
+}

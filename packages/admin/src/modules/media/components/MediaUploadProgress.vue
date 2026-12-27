@@ -4,9 +4,7 @@ import { useI18n } from "vue-i18n";
 import type { Upload } from "../uploads";
 import { formatSize } from "../media";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Progress } from "@/shared/components/ui/progress";
-import { Spinner } from "@/shared/components/ui/spinner";
+import { Button, Progress, ProgressIndicator, ProgressTrack, Spinner } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{ items: Upload[] }>();
 const emit = defineEmits<{ cancel: [upload: Upload]; dismiss: [] }>();
@@ -26,13 +24,9 @@ const progress = computed(() =>
 </script>
 
 <template>
-  <div
-    data-slot="media-upload-progress"
-    :aria-busy="uploading"
-    class="bg-popover text-popover-foreground border-border w-[var(--width)] max-w-[calc(100vw-2rem)] space-y-3 rounded-xl border p-4 text-sm shadow-lg"
-  >
+  <div data-slot="media-upload-progress" :aria-busy="uploading" class="space-y-3">
     <div class="flex items-center gap-2">
-      <Spinner v-if="uploading" data-testid="upload-spinner" />
+      <Spinner v-if="uploading" :aria-label="t('common.loading')" data-testid="upload-spinner" />
       <Icon v-else name="upload" />
       <p class="mr-auto font-medium" role="status">
         {{
@@ -52,7 +46,9 @@ const progress = computed(() =>
       /></Button>
     </div>
     <template v-if="uploading">
-      <Progress :model-value="progress" :aria-label="t('media.uploadProgress')" />
+      <Progress :value="progress" :aria-label="t('media.uploadProgress')">
+        <ProgressTrack><ProgressIndicator /></ProgressTrack>
+      </Progress>
       <div class="text-muted-foreground flex justify-between text-xs">
         <span>{{ formatSize(loaded, locale) }} / {{ formatSize(total, locale) }}</span>
         <span>{{ progress }}%</span>

@@ -1,5 +1,5 @@
 import { markRaw, reactive } from "vue";
-import { toast } from "vue-sonner";
+import { cards, toast, type Card } from "@/shared/toast";
 import { client, type MediaRead } from "@/shared/api";
 import { i18n } from "@/shared/i18n";
 import { fits, type MediaRules } from "./media";
@@ -19,13 +19,13 @@ export type Upload = {
 
 let items: Upload[] = reactive([]);
 let pending = 0;
-let popup: string | number | undefined;
+let card: string | undefined;
 
 /**
  * Uploads through the shared queue across fields, pickers and navigation.
  * @param files Files from a dialog or drop, with optional relative directory paths.
  * @param options Destination folder and field restrictions, when uploading from a picker.
- * @returns Successful documents in input order. Failures and cancellations remain in the progress toast.
+ * @returns Successful documents in input order. Failures and cancellations remain in the progress card.
  */
 export async function uploadFiles(
   files: Iterable<FileWithPath> | null | undefined,
@@ -45,7 +45,7 @@ export async function uploadFiles(
 function queueUploads(list: FileWithPath[]) {
   const starting = pending === 0;
   if (starting) {
-    if (popup !== undefined) toast.dismiss(popup);
+    if (card) cards.dismiss(card);
     items = reactive([]);
   }
   const entries = list.map((file) =>
@@ -60,17 +60,18 @@ function queueUploads(list: FileWithPath[]) {
   items.push(...entries);
   pending += entries.length;
   if (starting) {
-    const id = toast.custom(markRaw(MediaUploadProgress), {
-      position: "bottom-right",
-      duration: Infinity,
+    const id = cards({
       dismissible: false,
-      componentProps: {
-        items,
-        onCancel: (upload: Upload) => upload.controller.abort(),
-        onDismiss: () => toast.dismiss(id),
-      },
+      data: {
+        component: markRaw(MediaUploadProgress),
+        props: {
+          items,
+          onCancel: (upload: Upload) => upload.controller.abort(),
+          onDismiss: () => cards.dismiss(id),
+        },
+      } satisfies Card,
     });
-    popup = id;
+    card = id;
   }
 
   return entries;
@@ -111,8 +112,8 @@ async function uploadFile(file: FileWithPath, upload: Upload, folder: string, ru
   } finally {
     pending--;
     if (!pending && items.every((item) => item.status === "completed")) {
-      toast.dismiss(popup);
-      popup = undefined;
+      if (card) cards.dismiss(card);
+      card = undefined;
       toast.success(i18n.global.t("media.uploadedCount", { count: items.length }));
     }
   }

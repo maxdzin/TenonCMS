@@ -3,9 +3,7 @@ import { registerPreviewTab } from "../composables/usePreviewChannel";
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { Icon, Pane } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Switch } from "@/shared/components/ui/switch";
+import { Button, Input, Switch, SwitchThumb } from "tenoncms/admin/ui/vue";
 
 // `url`: the iframe's `src`; `null` when the document has no preview, `undefined` while it loads.
 // `href`: the page's URL as the runtime last reported it.
@@ -49,7 +47,9 @@ function openTab() {
     <template #header>
       <header class="border-border flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-3">
         <label class="flex shrink-0 items-center gap-1.5 pr-1 text-xs">
-          <Switch v-model="edit" />
+          <Switch v-model:checked="edit">
+            <SwitchThumb />
+          </Switch>
           {{ t("preview.edit") }}
         </label>
         <Button
@@ -65,7 +65,7 @@ function openTab() {
             v-model="typed"
             inputmode="url"
             :aria-label="t('preview.url')"
-            class="h-8 text-xs"
+            class="h-8 text-xs md:text-sm"
             @input="editing = true"
             @keydown.esc="reset"
             @blur="reset"

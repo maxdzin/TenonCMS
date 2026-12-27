@@ -8,8 +8,7 @@ import { focusKey } from "@/modules/documents/fields";
 import { type Item, itemChain, type ListField, nestedLists } from "@/modules/documents/items";
 import { useItemTree } from "@/modules/documents/composables/useItemTree";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { FieldError } from "@/shared/components/ui/field";
+import { Button, FieldError } from "tenoncms/admin/ui/vue";
 import BlockPicker from "./BlockPicker.vue";
 import ItemOutline from "./ItemOutline.vue";
 import ItemSheet from "./ItemSheet.vue";
@@ -113,7 +112,7 @@ watch(
     >
       <Icon name="plus" />{{ t("items.add", { label: singular() }) }}
     </Button>
-    <FieldError v-if="errors?.[path()]">{{ errors[path()] }}</FieldError>
+    <FieldError match v-if="errors?.[path()]">{{ errors[path()] }}</FieldError>
     <BlockPicker
       v-model:open="picking"
       :blocks="pickerBlocks"

@@ -4,11 +4,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, nextTick, ref, type App } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import { client, schema } from "@/shared/api";
-import { pendingConfirm } from "@/shared/composables/useAction";
+import { confirm } from "@/shared/confirm";
 import { linkedDeletion } from "@/shared/linked-deletion";
 import { i18n } from "@/shared/i18n";
 import { providePanes } from "@/shared";
 import CollectionTable from "./CollectionTable.vue";
+
+vi.mock("@/shared/toast");
 
 let app: App | undefined;
 let router: Router;
@@ -27,6 +29,8 @@ vi.mock("@/shared/csv", async (original) => ({
   ...(await original<typeof import("@/shared/csv")>()),
   downloadCsv: download,
 }));
+
+vi.mock("@/shared/confirm", () => ({ confirm: vi.fn(async () => true) }));
 
 const find = vi.spyOn(client, "find");
 const count = vi.spyOn(client, "count");
@@ -63,11 +67,6 @@ async function select(...ids: string[]) {
     await nextTick();
   }
 }
-
-const confirmDelete = () =>
-  [...document.querySelectorAll("button")]
-    .find((b) => b.textContent?.trim() === "Delete" && b.closest("[role=alertdialog]"))!
-    .click();
 
 async function mount(path = "/c/orders") {
   router = createRouter({
@@ -346,12 +345,14 @@ it("deletes the selected rows after the editor confirms the count", async () => 
   await mount();
 
   await select("d0", "d1");
+  let answer!: (yes: boolean) => void;
+  vi.mocked(confirm).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
   q("bulk-delete").click();
   await settle();
-  expect(document.body.textContent).toContain("Delete 2 entries?");
+  expect(vi.mocked(confirm).mock.lastCall![0]).toMatchObject({ title: "Delete 2 entries?" });
   expect(bulk).not.toHaveBeenCalled();
 
-  confirmDelete();
+  answer(true);
   await settle();
 
   expect(bulk).toHaveBeenCalledWith("orders", "delete", ["d0", "d1"], {});
@@ -383,8 +384,6 @@ it("asks once for the links a delete would break, then deletes those rows too", 
 
   await select("d0", "d1", "d2");
   q("bulk-delete").click();
-  await settle();
-  confirmDelete();
   await settle();
 
   expect(linkedDeletion.value?.references.map((r) => r.id)).toEqual(["p-d1", "p-d2"]);
@@ -448,8 +447,7 @@ it("saves the sort on screen as the custom order after a yes, and then shows the
     new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }),
   );
   await settle();
-  pendingConfirm.value!.answer(true);
-  await settle();
+  expect(confirm).toHaveBeenCalledOnce();
 
   expect(reorder).toHaveBeenCalledWith("orders", "d0", { after: "d1" }, { sort: "name" });
   expect(router.currentRoute.value.query.sort).toBeUndefined();

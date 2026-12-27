@@ -1,0 +1,47 @@
+/* A dialog at an edge of the page. It fades and slides a short way in. */
+@layer components {
+  .tn-sheet-backdrop {
+    @apply fixed inset-0 bg-black/10 supports-backdrop-filter:backdrop-blur-xs;
+  }
+  .tn-sheet-content {
+    @apply bg-popover text-popover-foreground fixed m-0 flex max-h-none max-w-none flex-col gap-4 border-0 bg-clip-padding p-0 text-sm shadow-lg outline-none;
+    &:where(:not([data-side]), [data-side="right"]) {
+      @apply inset-y-0 right-0 left-auto h-full w-3/4 border-l sm:max-w-sm;
+      &:is([data-starting-style], [data-ending-style]) {
+        @apply translate-x-10;
+      }
+    }
+    &:where([data-side="left"]) {
+      @apply inset-y-0 right-auto left-0 h-full w-3/4 border-r sm:max-w-sm;
+      &:is([data-starting-style], [data-ending-style]) {
+        @apply -translate-x-10;
+      }
+    }
+    &:where([data-side="top"]) {
+      @apply inset-x-0 top-0 bottom-auto h-auto w-full border-b;
+      &:is([data-starting-style], [data-ending-style]) {
+        @apply -translate-y-10;
+      }
+    }
+    &:where([data-side="bottom"]) {
+      @apply inset-x-0 top-auto bottom-0 h-auto w-full border-t;
+      &:is([data-starting-style], [data-ending-style]) {
+        @apply translate-y-10;
+      }
+    }
+  }
+  .tn-sheet-title {
+    @apply text-foreground text-base font-medium;
+  }
+  .tn-sheet-description {
+    @apply text-muted-foreground text-sm;
+  }
+
+  /* Markup only: put the class on any element. */
+  .tn-sheet-header {
+    @apply flex flex-col gap-0.5 p-4;
+  }
+  .tn-sheet-footer {
+    @apply mt-auto flex flex-col gap-2 p-4;
+  }
+}

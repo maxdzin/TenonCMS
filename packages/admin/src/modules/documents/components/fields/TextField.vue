@@ -5,8 +5,7 @@ import { vMaska } from "maska/vue";
 import type { FieldProps } from "./types";
 import FieldFrame from "./FieldFrame.vue";
 import { text } from "@/shared/i18n";
-import { Input } from "@/shared/components/ui/input";
-import { ButtonGroup, ButtonGroupText } from "@/shared/components/ui/button-group";
+import { ButtonGroup, ButtonGroupText, Input } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<"text">>();
 const model = defineModel<any>();
@@ -18,7 +17,7 @@ const mask = props.field.mask ? new Mask({ mask: props.field.mask }) : undefined
 const vMask = mask ? vMaska : {};
 // The input shows the masked value; the model holds the raw one.
 const shown = computed({
-  get: () => (mask && model.value ? mask.masked(model.value) : model.value),
+  get: () => (mask && model.value ? mask.masked(model.value) : (model.value ?? "")),
   set: (value: string) => (model.value = mask ? mask.unmasked(value) : value),
 });
 // The built-in checks apply to the raw value, so the masked input MUST NOT carry them.

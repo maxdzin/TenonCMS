@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 
 // The bar of the selected rows. A button shows only for what the user MAY do.
 defineProps<{ count: number; busy?: boolean; publish?: boolean; remove?: boolean }>();

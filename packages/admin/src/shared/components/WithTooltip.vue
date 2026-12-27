@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "tenoncms/admin/ui/vue";
 
-// Shows `label` below the one element in the slot. Focus that a closing menu gives back opens no tooltip.
-// It MUST NOT wrap a menu or popover trigger: that menu then loses its anchor and opens off screen.
-defineProps<{ label: string }>();
+// Shows `label` next to the one element in the slot, which MUST bind the `props` it gets. Any element works, also the
+// trigger of a menu or popover.
+withDefaults(defineProps<{ label: string; side?: "top" | "bottom" }>(), { side: "bottom" });
 </script>
 
 <template>
-  <Tooltip ignore-non-keyboard-focus>
-    <TooltipTrigger as-child><slot /></TooltipTrigger>
-    <TooltipContent side="bottom">{{ label }}</TooltipContent>
+  <Tooltip :delay="300">
+    <TooltipTrigger>
+      <template #render="{ props }"><slot :props="props" /></template>
+    </TooltipTrigger>
+    <TooltipContent :side="side"><TooltipArrow />{{ label }}</TooltipContent>
   </Tooltip>
 </template>

@@ -3,20 +3,22 @@ import { useHead } from "@unhead/vue";
 import { computed, inject, nextTick, onUnmounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { client, CmsError } from "@/shared/api";
 import { sessionKey } from "@/shared/options";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 import {
+  Button,
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/shared/components/ui/field";
-import { PinInput, PinInputSlot } from "@/shared/components/ui/pin-input";
+  Input,
+  OTPInput,
+  OTPInputGroup,
+  OTPInputSlot,
+} from "tenoncms/admin/ui/vue";
 import { adminUrl } from "@/modules/users/users";
 import { useAuthStatus } from "../composables/useAuthStatus";
 import { cancelled, passkeysSupported, signInWithPasskey } from "../passkey";
@@ -46,7 +48,7 @@ const { t } = useI18n();
 const status = useAuthStatus();
 const formEl = useTemplateRef<HTMLFormElement>("form");
 const form = ref({ email: "", password: "" });
-const code = ref<string[]>([]);
+const code = ref("");
 // `undefined` asks for the email, `choose` offers every method, `password` only the remembered one, an email method
 // waits for its email.
 const step = ref<"choose" | "password" | EmailMethod>();
@@ -149,21 +151,21 @@ const sendEmail = (method: EmailMethod) =>
       await client.sendSignInCode({ email });
       if (step.value === "emailOtp") toast.success(t("auth.emailCode.resent"));
     }
-    code.value = [];
+    code.value = "";
     step.value = method;
     void focus("input");
   });
 
 async function signInWithCode() {
-  await signIn(() => client.signInWithCode({ email: form.value.email, otp: code.value.join("") }));
+  await signIn(() => client.signInWithCode({ email: form.value.email, otp: code.value }));
   if (!error.value) return;
-  code.value = [];
+  code.value = "";
   void focus("input");
 }
 
 function back() {
   step.value = hasChoice.value ? "choose" : undefined;
-  code.value = [];
+  code.value = "";
   error.value = "";
   void focus(askPassword.value ? "#password" : "#email");
 }
@@ -240,15 +242,18 @@ async function withPasskey() {
         </Field>
 
         <Field v-if="step === 'emailOtp'">
-          <PinInput v-model="code" otp type="text" :disabled="busy" @complete="signInWithCode">
-            <PinInputSlot
-              v-for="i in status.emailOtpLength"
-              :key="i"
-              :index="i - 1"
-              data-testid="login-code-digit"
-              :aria-label="t('auth.emailCode.digit', { n: i, total: status.emailOtpLength })"
-            />
-          </PinInput>
+          <OTPInput
+            v-model:value="code"
+            :max-length="status.emailOtpLength"
+            :disabled="busy"
+            :aria-label="t('auth.emailCode.title')"
+            data-testid="login-code"
+            @value-commit="signInWithCode"
+          >
+            <OTPInputGroup>
+              <OTPInputSlot v-for="i in status.emailOtpLength" :key="i" :index="i - 1" />
+            </OTPInputGroup>
+          </OTPInput>
         </Field>
 
         <p v-if="step === 'magicLink'" role="status" class="text-muted-foreground text-sm">
@@ -268,7 +273,7 @@ async function withPasskey() {
               type="button"
               variant="ghost"
               size="sm"
-              class="text-muted-foreground"
+              class="text-muted-foreground hover:text-foreground"
               :disabled="busy"
               @click="sendEmail('emailOtp')"
             >
@@ -278,7 +283,7 @@ async function withPasskey() {
               type="button"
               variant="ghost"
               size="sm"
-              class="text-muted-foreground"
+              class="text-muted-foreground hover:text-foreground"
               @click="back"
             >
               <Icon name="arrow-left" />{{ t(hasChoice ? "auth.otherMethod" : "common.back") }}
@@ -286,10 +291,7 @@ async function withPasskey() {
           </template>
 
           <template v-else>
-            <FieldSeparator
-              v-if="submitLabel && (others.length || passkeys)"
-              class="*:data-[slot=field-separator-content]:bg-card my-2"
-            >
+            <FieldSeparator v-if="submitLabel && (others.length || passkeys)" class="my-2">
               {{ t("auth.or") }}
             </FieldSeparator>
             <Button

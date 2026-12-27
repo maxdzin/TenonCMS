@@ -1,0 +1,20 @@
+@layer components {
+  .tn-avatar {
+    @apply after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken dark:after:mix-blend-lighten;
+    &:where([data-size="sm"]) {
+      @apply size-6;
+    }
+    &:where([data-size="lg"]) {
+      @apply size-10;
+    }
+  }
+  .tn-avatar-image {
+    @apply aspect-square size-full rounded-full object-cover;
+  }
+  .tn-avatar-fallback {
+    @apply bg-muted text-muted-foreground flex size-full items-center justify-center rounded-full text-sm;
+    [data-size="sm"] > & {
+      @apply text-xs;
+    }
+  }
+}

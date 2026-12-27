@@ -7,7 +7,7 @@ import { layouts } from "@/shared/layouts";
 import { useTheme } from "@/shared/composables/useTheme";
 import { useBrand } from "@/shared/composables/useBrand";
 import { CONTENT, optionsKey, sessionKey } from "@/shared/options";
-import { Toaster } from "@/shared/components/ui/sonner";
+import Toaster from "@/shared/components/Toaster.vue";
 import tenonIcon from "@/shared/components/logo/tenon-icon.svg?raw";
 
 const { user, loading, load, signOut, expire, error } = useSession();

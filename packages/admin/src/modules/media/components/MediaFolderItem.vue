@@ -2,8 +2,7 @@
 import { useI18n } from "vue-i18n";
 import { mediaDownload } from "../media";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Button, Checkbox, CheckboxIndicator } from "tenoncms/admin/ui/vue";
 import MediaItemMenu from "./MediaItemMenu.vue";
 
 defineProps<{
@@ -26,16 +25,17 @@ const { t } = useI18n();
   <li class="group relative h-12">
     <div v-if="!pick" class="absolute top-1/2 left-3 z-5 -translate-y-1/2">
       <Checkbox
-        :model-value="selected"
+        :checked="selected"
         :disabled="disabled"
         :aria-label="t('media.selectFolder', { name: folder.name })"
         @click="emit('select', $event)"
-      />
+        ><CheckboxIndicator
+      /></Checkbox>
     </div>
     <Button
       type="button"
       variant="ghost"
-      class="hover:bg-muted/50 border-border flex h-full w-full min-w-0 flex-1 items-center justify-start gap-2 rounded-lg font-normal"
+      class="hover:bg-muted/50 border-border focus-visible:border-ring flex h-full w-full min-w-0 flex-1 items-center justify-start gap-2 rounded-lg font-normal"
       :class="pick ? 'px-3' : 'pr-10 pl-9.5'"
       :title="folder.name"
       :disabled="disabled"

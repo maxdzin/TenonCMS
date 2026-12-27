@@ -2,8 +2,7 @@
 import { nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Field, FieldGroup, FieldLabel, FieldSeparator } from "@/shared/components/ui/field";
+import { Button, Field, FieldGroup, FieldLabel, FieldSeparator } from "tenoncms/admin/ui/vue";
 import { setPassword } from "../account";
 import { addPasskey, cancelled } from "../passkey";
 import AuthCard from "./AuthCard.vue";
@@ -84,7 +83,7 @@ function submit() {
             <template v-else><Icon name="key-round" />{{ t("auth.signInStep.passkey") }}</template>
           </Button>
           <template v-if="(passkey && password) || email">
-            <FieldSeparator class="*:data-[slot=field-separator-content]:bg-card my-2">
+            <FieldSeparator class="my-2">
               {{ t("auth.or") }}
             </FieldSeparator>
             <Button

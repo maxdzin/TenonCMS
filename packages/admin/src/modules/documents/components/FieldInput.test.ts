@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from "vitest";
-import { createApp, h, provide, ref } from "vue";
+import { createApp, h, nextTick, provide, ref } from "vue";
 import { i18n } from "@/shared/i18n";
 import { focusKey } from "@/modules/documents/fields";
 import FieldInput from "./FieldInput.vue";
@@ -33,3 +33,34 @@ it("scrolls to and focuses a field that mounts with the focus on it", async () =
   expect(document.activeElement).toBe(root.querySelector("[data-testid=text-input]"));
   expect(focus.value).toBeNull();
 });
+
+it.each(["text", "textarea", "slug", "custom:unknown"])(
+  "empties a %s field when its value is cleared from outside",
+  async (type) => {
+    const model = ref<unknown>("Hello");
+    const root = document.createElement("div");
+    createApp({
+      render: () =>
+        h(FieldInput, {
+          name: "title",
+          path: "title",
+          field: { type } as never,
+          root: {},
+          siblings: { fields: {}, data: {} },
+          modelValue: model.value,
+        }),
+    })
+      .use(i18n)
+      .mount(root);
+    const input = root.querySelector<HTMLInputElement>("input, textarea")!;
+    expect(input.value).toBe("Hello");
+
+    for (const empty of [null, undefined]) {
+      model.value = "Hello";
+      await nextTick();
+      model.value = empty;
+      await nextTick();
+      expect(input.value).toBe("");
+    }
+  },
+);

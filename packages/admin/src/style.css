@@ -11,14 +11,14 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* First, so that every style wins over the few rules UI SDK adds to the page. */
+@layer ui-sdk;
 @import "tailwindcss";
-@import "vue-sonner/style.css";
 @import "./modules/documents/components/fields/richtext/style.css";
 /* The admin bar builds its own CSS. */
 @source not "./admin-bar";
-@import "tw-animate-css";
-@import "./shared/shadcn.css";
 @import "./shared/theme.css";
+@import "@tenoncms/admin-ui/styles.css";
 @custom-variant dark (&:is(.dark *));
 
 /* Shared with host and plugin mounts, which get only the utilities the admin uses. */

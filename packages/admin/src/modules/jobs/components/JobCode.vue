@@ -2,7 +2,7 @@
 import { useClipboard } from "@vueuse/core";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{ title: string; value: string }>();
 const { t } = useI18n();

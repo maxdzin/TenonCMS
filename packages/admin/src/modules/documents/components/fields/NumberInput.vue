@@ -4,11 +4,12 @@ import { useI18n } from "vue-i18n";
 import { useAdminLocale } from "@/shared/i18n";
 import Icon from "@/shared/components/Icon.vue";
 import {
-  NumberField,
-  NumberFieldDecrement,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from "@/shared/components/ui/number-field";
+  NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
+} from "tenoncms/admin/ui/vue";
 
 /**
  * A number input. Typing follows the admin language, e.g. `9,99` in German. `controls`: up and down chevrons at the end
@@ -39,51 +40,53 @@ const padding = { chevrons: "pr-8", stepper: "px-9 text-center", none: "" }[prop
 </script>
 
 <template>
-  <NumberField
-    :id="id"
-    :model-value="model"
+  <NumberInput
+    :value="model ?? null"
     :min="min"
     :max="max"
     :step="step"
     :disabled="disabled"
     :required="required"
     :locale="locale"
-    :format-options="format"
+    :format="format"
     :class="props.class"
-    @update:model-value="(v) => (model = v ?? null)"
+    @update:value="model = $event"
   >
-    <NumberFieldInput
-      :placeholder="placeholder"
-      :aria-invalid="invalid"
-      :class="[padding, inputClass]"
-    />
-    <div
-      v-if="controls === 'chevrons'"
-      class="border-input absolute inset-y-0 right-0 flex flex-col border-l"
-    >
-      <NumberFieldIncrement :aria-label="t('number.increase')" class="h-1/2 w-6">
-        <Icon name="chevron-up" class="size-3 shrink-0" aria-hidden="true" />
-      </NumberFieldIncrement>
-      <NumberFieldDecrement
-        :aria-label="t('number.decrease')"
-        class="border-input h-1/2 w-6 border-t"
+    <NumberInputGroup>
+      <NumberInputControl
+        :id="id"
+        :placeholder="placeholder"
+        :aria-invalid="invalid"
+        :class="[padding, inputClass]"
+      />
+      <div
+        v-if="controls === 'chevrons'"
+        class="border-input absolute inset-y-0 right-0 flex flex-col border-l"
       >
-        <Icon name="chevron-down" class="size-3 shrink-0" aria-hidden="true" />
-      </NumberFieldDecrement>
-    </div>
-    <template v-else-if="controls === 'stepper'">
-      <NumberFieldDecrement
-        :aria-label="t('number.decrease')"
-        class="absolute inset-y-0 left-0 w-9"
-      >
-        <Icon name="minus" class="size-4" aria-hidden="true" />
-      </NumberFieldDecrement>
-      <NumberFieldIncrement
-        :aria-label="t('number.increase')"
-        class="absolute inset-y-0 right-0 w-9"
-      >
-        <Icon name="plus" class="size-4" aria-hidden="true" />
-      </NumberFieldIncrement>
-    </template>
-  </NumberField>
+        <NumberInputIncrement :aria-label="t('number.increase')" class="h-1/2 w-6">
+          <Icon name="chevron-up" class="size-3 shrink-0" aria-hidden="true" />
+        </NumberInputIncrement>
+        <NumberInputDecrement
+          :aria-label="t('number.decrease')"
+          class="border-input h-1/2 w-6 border-t"
+        >
+          <Icon name="chevron-down" class="size-3 shrink-0" aria-hidden="true" />
+        </NumberInputDecrement>
+      </div>
+      <template v-else-if="controls === 'stepper'">
+        <NumberInputDecrement
+          :aria-label="t('number.decrease')"
+          class="absolute inset-y-0 left-0 w-9"
+        >
+          <Icon name="minus" class="size-4" aria-hidden="true" />
+        </NumberInputDecrement>
+        <NumberInputIncrement
+          :aria-label="t('number.increase')"
+          class="absolute inset-y-0 right-0 w-9"
+        >
+          <Icon name="plus" class="size-4" aria-hidden="true" />
+        </NumberInputIncrement>
+      </template>
+    </NumberInputGroup>
+  </NumberInput>
 </template>

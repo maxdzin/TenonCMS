@@ -4,13 +4,13 @@ import { useI18n } from "vue-i18n";
 import type { Field } from "@/shared/api";
 import MediaLibrary from "./MediaLibrary.vue";
 import {
+  Button,
   Dialog,
+  DialogBackdrop,
   DialogClose,
   DialogContent,
-  DialogFooter,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Button } from "@/shared/components/ui/button";
+} from "tenoncms/admin/ui/vue";
 import Icon from "@/shared/components/Icon.vue";
 
 /** The media library as a dialog. Opening it starts from `selected`; `select` gets the picked ids. */
@@ -22,6 +22,8 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ select: [ids: string[]] }>();
 const { t } = useI18n();
 const folder = ref(props.field.folder ?? "");
+// Out of the document form: the library has forms of its own.
+const { body } = document;
 const picked = ref<string[]>([]);
 
 watch(open, (on) => on && (picked.value = [...props.selected]));
@@ -33,11 +35,10 @@ function confirm() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
+  <Dialog v-model:open="open" :container="body">
+    <DialogBackdrop />
     <DialogContent
       class="flex h-[min(85svh,52rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
-      :aria-describedby="undefined"
-      :show-close-button="false"
     >
       <DialogTitle class="sr-only">{{
         t(field.many ? "media.chooseFiles" : "media.chooseFile")
@@ -49,15 +50,18 @@ function confirm() {
         class="min-h-0 flex-1"
       >
         <template #actions-end>
-          <DialogClose as-child>
-            <Button type="button" variant="ghost" size="icon" :aria-label="t('common.close')">
-              <Icon name="x" />
-            </Button>
+          <DialogClose
+            class="tn-button"
+            data-variant="ghost"
+            data-size="icon"
+            :aria-label="t('common.close')"
+          >
+            <Icon name="x" />
           </DialogClose>
         </template>
       </MediaLibrary>
-      <DialogFooter
-        class="border-border m-0 shrink-0 items-center rounded-b-xl border-t px-6 py-4 sm:flex-row"
+      <div
+        class="tn-dialog-footer border-border m-0 shrink-0 items-center rounded-b-xl border-t px-6 py-4 sm:flex-row"
       >
         <span class="text-muted-foreground mr-auto text-sm" role="status">{{
           t("media.selectedCount", { count: picked.length })
@@ -68,7 +72,7 @@ function confirm() {
         <Button type="button" @click="confirm">
           {{ t("media.select") }}
         </Button>
-      </DialogFooter>
+      </div>
     </DialogContent>
   </Dialog>
 </template>

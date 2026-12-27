@@ -20,7 +20,10 @@
       "tenoncms/media/default": ["../core/src/media/default.ts"],
       "tenoncms/admin/bar": ["../core/src/admin/bar.d.ts"],
       "tenoncms/admin/vue": ["../core/src/admin/vue/vue.ts"],
-      "tenoncms/admin/react": ["../core/src/admin/react/react.ts"]
+      "tenoncms/admin/react": ["../core/src/admin/react/react.ts"],
+      "tenoncms/admin/ui/vue": ["../admin-ui/src/vue/index.ts"],
+      "tenoncms/admin/ui/react": ["../admin-ui/src/react/index.ts"],
+      "tenoncms/admin/ui/web/*": ["../admin-ui/src/web/*.ts"]
     }
   },
   "include": ["src", "*.config.ts"]

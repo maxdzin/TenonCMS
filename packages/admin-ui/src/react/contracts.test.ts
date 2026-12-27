@@ -1,0 +1,25 @@
+import { alertDialogContract } from "../contract/alert-dialog.contract";
+import { controlsContract } from "../contract/controls.contract";
+import { dialogContract } from "../contract/dialog.contract";
+import { markupContract } from "../contract/markup.contract";
+import { menuContract } from "../contract/menu.contract";
+import { modalContract } from "../contract/modal.contract";
+import { popupsContract } from "../contract/popups.contract";
+import { switchContract } from "../contract/switch.contract";
+import { tabsContract } from "../contract/tabs.contract";
+import { toastContract } from "../contract/toast.contract";
+import { toolbarContract } from "../contract/toolbar.contract";
+import { createConfirm, createToaster } from "./index";
+import { react } from "./render-contract";
+
+switchContract("React", react);
+tabsContract("React", react);
+menuContract("React", react);
+dialogContract("React", react);
+toolbarContract("React", react);
+alertDialogContract("React", react, createConfirm);
+toastContract("React", react, (options) => createToaster<string>(options));
+modalContract("React", react);
+controlsContract("React", react);
+popupsContract("React", react);
+markupContract("React", react);

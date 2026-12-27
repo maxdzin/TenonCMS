@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { FieldDescription, FieldTitle } from "@/shared/components/ui/field";
+import { FieldDescription, FieldTitle } from "tenoncms/admin/ui/vue";
 
 defineProps<{ url?: string; title: string; description?: string }>();
 const { t } = useI18n();

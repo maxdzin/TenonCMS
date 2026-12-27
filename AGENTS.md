@@ -6,6 +6,7 @@ A CMS that runs inside the host app: same repo, same deploy, no second service. 
 
 - `packages/core` publishes as `tenoncms`, with the `tenon` CLI in `src/cli/`. Start at [packages/core/src/README.md](packages/core/src/README.md). Each module has its own README.
 - `packages/admin` (private): the Vue admin, built into core.
+- `packages/admin-ui` (private): the UI kit for the admin and extensions, on UI SDK. Built into core as `tenoncms/admin/ui/*` ([README](packages/admin-ui/README.md)).
 - `packages/plugins` (private): the bundled plugins.
 - `packages/create-tenoncms` publishes as `create-tenoncms`. Its starters live in `templates/` ([templates/README.md](templates/README.md)).
 - `examples/`: astro, astro-pglite, cloudflare, headless-site, nuxt, standalone, tanstack-start, vercel.
@@ -61,7 +62,7 @@ A reviewer MUST be able to find where the behavior lives, follow the call withou
   - Each test builds a real `defineCms()` and drives it through `createClient()`. Use `testDatabase()` / `testDb()` from `setup.ts`, never a literal `libsql(":memory:")`, so the `pglite` and `sqlite` projects can run the suite again.
   - `setup.ts` has `fresh()`, `relational()`, `seed()`, `localized()` / `seeded()` and `withMedia()`. `fixtures.ts` has tiny images.
 - `*.workerd.test.ts` runs in workerd. `tsc` skips these files.
-- Admin tests find elements by a `data-testid` set where the feature uses the component, never inside `shared/components/ui/`. They MUST NOT select by `data-slot`, CSS classes, bare tags, position or roles that reka-ui adds. Attributes users see stay fine: input types, `href`, label ids, button text and roles our templates set.
+- Admin tests find elements by a `data-testid` set where the feature uses the component, never inside the UI kit. They MUST NOT select by `data-slot`, CSS classes, bare tags, position or roles that the kit adds. Attributes users see stay fine: input types, `href`, label ids, button text and roles our templates set.
 - Name a test for the behavior and the condition. Assert returned data, stored state and errors. Do not assert key order, `JSON.stringify` output or the exact shape of incidental details.
 - Cover empty, invalid, unauthorized and rollback cases. Type tests MUST also prove rejection.
 
@@ -76,7 +77,8 @@ A reviewer MUST be able to find where the behavior lives, follow the call withou
 - `schema/condition.ts`, `errors.ts` and `helpers/*` MUST have no imports, because browser code runs them. Browser code MUST import schema types type-only, so zod stays on the server.
 - Migrations are code in `packages/core/src/db/migrations/cms.ts` (SQLite) and `postgres.ts`. Add a new key to both. Never edit one that has shipped.
 - Keep public import paths. Do not rename a public export for style.
-- Admin UI: plain Vue SFCs with `<script setup>`, theme tokens (`bg-card`, `text-muted-foreground`) instead of fixed colors, shadcn components from `shared/components/ui/` for every input and button, icons through `Icon.vue` (never a static `@lucide/vue` import), and the `@/` alias across folders.
+- Admin UI: plain Vue SFCs with `<script setup>`, theme tokens (`bg-card`, `text-muted-foreground`) instead of fixed colors, the UI kit (`tenoncms/admin/ui/vue`) for every general component, `toast` and `confirm` from `@/shared/` for messages and questions, icons through `Icon.vue` (never a static `@lucide/vue` import), and the `@/` alias across folders.
+  - A component that can be described without Tenon belongs in the kit, and texts and links reach it as props. `shared/components/` holds only what needs the admin: translations, routes, login, content. Only the kit imports `@ui-sdk/*`.
 
 ## Code style
 

@@ -257,7 +257,7 @@ const discardAll = () =>
     />
     <div v-else-if="doc" class="flex min-h-full flex-col">
       <header
-        class="mx-auto w-full max-w-2xl px-6 pt-10 pb-8 group-data-[expanded=true]/pane:max-w-none sm:px-8"
+        class="mx-auto w-full max-w-2xl px-6 pt-10 pb-8 group-data-expanded/pane:max-w-none sm:px-8"
       >
         <p class="text-muted-foreground text-xs">{{ t("documents.global") }}</p>
         <h1 class="mt-2 text-3xl font-semibold tracking-tight">{{ text(global.label) ?? name }}</h1>
@@ -283,7 +283,8 @@ const discardAll = () =>
       <DocForm
         id="global-form"
         ref="form"
-        class="flex-1 inert:opacity-60"
+        class="flex-1"
+        :class="readOnly && 'opacity-60'"
         :fields="global.fields"
         :layout="global"
         :initial="data"

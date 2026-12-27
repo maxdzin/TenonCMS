@@ -41,8 +41,7 @@ async function chooseAndSubmit(unknown: string[]) {
   submit(root);
   await vi.waitFor(() => expect(confirmButton()).not.toBeNull());
 }
-const confirmButton = () =>
-  document.querySelector<HTMLButtonElement>("[data-testid=confirm-action]");
+const confirmButton = () => document.querySelector<HTMLButtonElement>("[data-testid=confirm-yes]");
 
 it("names content the schema does not have before the import, and skips it", async () => {
   await chooseAndSubmit(["global:footer"]);

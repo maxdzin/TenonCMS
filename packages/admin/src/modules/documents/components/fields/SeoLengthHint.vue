@@ -3,8 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { lengthHint } from "@/modules/documents/seo/seo-checks";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Progress } from "@/shared/components/ui/progress";
+import { Button, Progress, ProgressIndicator, ProgressTrack } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{
   text: string;
@@ -17,18 +16,21 @@ const hint = computed(() => lengthHint(props.text, props.limits));
 const tone = computed(
   () =>
     ({
-      missing: "text-destructive [&_[data-slot=progress-indicator]]:bg-destructive",
-      long: "text-destructive [&_[data-slot=progress-indicator]]:bg-destructive",
-      short: "text-warning [&_[data-slot=progress-indicator]]:bg-warning",
-      almost: "text-warning [&_[data-slot=progress-indicator]]:bg-warning",
-      good: "text-success [&_[data-slot=progress-indicator]]:bg-success",
+      missing: "text-destructive",
+      long: "text-destructive",
+      short: "text-warning",
+      almost: "text-warning",
+      good: "text-success",
     })[hint.value.status],
 );
 </script>
 
 <template>
   <div class="mt-2 flex flex-col gap-1.5" :class="tone">
-    <Progress :model-value="hint.progress * 100" />
+    <!-- The words below say the same. -->
+    <Progress :value="hint.progress * 100" aria-hidden="true">
+      <ProgressTrack><ProgressIndicator class="bg-current" /></ProgressTrack>
+    </Progress>
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span class="font-medium">{{ t(`seo.${hint.status}`) }}</span>
       <span class="text-muted-foreground">

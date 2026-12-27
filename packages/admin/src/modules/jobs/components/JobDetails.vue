@@ -5,17 +5,11 @@ import type { Job } from "../../../../../core/src/jobs/types";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
 import { localeLabel } from "@/shared/locale";
 import { formatDateTime } from "@/shared/utils";
-import { Separator } from "@/shared/components/ui/separator";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
 import { jobAttempts } from "../jobs";
 import JobCode from "./JobCode.vue";
 import JobStatus from "./JobStatus.vue";
+import { Separator, SheetDescription, SheetTitle } from "tenoncms/admin/ui/vue";
+import SideSheet from "@/shared/components/SideSheet.vue";
 
 // Everything one job holds, on one pane. `target` is the resolved link of the job's document or global, if it has one.
 const props = defineProps<{
@@ -58,43 +52,41 @@ const sections = computed<Row[][]>(() => {
 </script>
 
 <template>
-  <Sheet v-model:open="open">
-    <SheetContent class="gap-0">
-      <template v-if="job">
-        <SheetHeader class="border-border border-b">
-          <SheetDescription class="truncate font-mono">{{ job.id }}</SheetDescription>
-          <SheetTitle class="flex items-center gap-2">
-            <span class="truncate font-mono">{{ job.task }}</span>
-            <JobStatus :status="job.status" />
-          </SheetTitle>
-        </SheetHeader>
+  <SideSheet v-model:open="open" class="gap-0">
+    <template v-if="job">
+      <div class="tn-sheet-header border-border border-b">
+        <SheetDescription class="truncate font-mono">{{ job.id }}</SheetDescription>
+        <SheetTitle class="flex items-center gap-2">
+          <span class="truncate font-mono">{{ job.task }}</span>
+          <JobStatus :status="job.status" />
+        </SheetTitle>
+      </div>
 
-        <div class="grid gap-5 overflow-auto p-4 text-sm">
-          <template v-for="(rows, i) in sections" :key="i">
-            <Separator v-if="i" />
-            <dl class="grid grid-cols-2 gap-x-4 gap-y-4">
-              <div v-for="row in rows" :key="row.label" :class="row.wide && 'col-span-2'">
-                <dt class="text-muted-foreground mb-1">{{ t(row.label) }}</dt>
-                <dd :class="[row.mono && 'font-mono text-xs', 'break-all']">
-                  <RouterLink
-                    v-if="row.link && target"
-                    :to="target.to"
-                    class="underline-offset-2 hover:underline"
-                  >
-                    {{ target.label }}
-                  </RouterLink>
-                  <template v-else>{{ row.value }}</template>
-                </dd>
-              </div>
-            </dl>
-          </template>
+      <div class="grid gap-5 overflow-auto p-4 text-sm">
+        <template v-for="(rows, i) in sections" :key="i">
+          <Separator v-if="i" />
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-4">
+            <div v-for="row in rows" :key="row.label" :class="row.wide && 'col-span-2'">
+              <dt class="text-muted-foreground mb-1">{{ t(row.label) }}</dt>
+              <dd :class="[row.mono && 'font-mono text-xs', 'break-all']">
+                <RouterLink
+                  v-if="row.link && target"
+                  :to="target.to"
+                  class="underline-offset-2 hover:underline"
+                >
+                  {{ target.label }}
+                </RouterLink>
+                <template v-else>{{ row.value }}</template>
+              </dd>
+            </div>
+          </dl>
+        </template>
 
-          <Separator />
-          <JobCode :title="t('jobs.payload')" :value="json(job.payload)" />
-          <JobCode :title="t('jobs.result')" :value="json(job.result)" />
-          <JobCode v-if="job.error" :title="t('jobs.lastError')" :value="job.error" />
-        </div>
-      </template>
-    </SheetContent>
-  </Sheet>
+        <Separator />
+        <JobCode :title="t('jobs.payload')" :value="json(job.payload)" />
+        <JobCode :title="t('jobs.result')" :value="json(job.result)" />
+        <JobCode v-if="job.error" :title="t('jobs.lastError')" :value="job.error" />
+      </div>
+    </template>
+  </SideSheet>
 </template>

@@ -7,7 +7,7 @@ import { useI18n } from "vue-i18n";
 import DocPane from "@/modules/documents/components/DocPane.vue";
 import { useRefs } from "@/modules/documents/composables/useRefs";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import WithTooltip from "@/shared/components/WithTooltip.vue";
 
 const { t } = useI18n();

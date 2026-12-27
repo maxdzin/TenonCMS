@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useTimeoutFn } from "@vueuse/core";
+import { computed } from "vue";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
 import { useI18n } from "vue-i18n";
 import type { Job } from "../../../../../core/src/jobs/types";
@@ -10,9 +9,13 @@ import { usePerspective } from "@/shared/composables/usePerspective";
 import { localeLabel } from "@/shared/locale";
 import { ago, formatDateTime } from "@/shared/utils";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Popover, PopoverAnchor, PopoverContent } from "@/shared/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
+import {
+  Button,
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipTrigger,
+} from "tenoncms/admin/ui/vue";
 
 // `scheduled`: the queued publishes and unpublishes of the document. A clock joins the row, and hovering it lists them.
 const props = defineProps<{
@@ -25,14 +28,6 @@ const { t, locale } = useI18n();
 const { timeZone } = useTimeZone();
 const { perspective, set, switching } = usePerspective();
 const { locales } = useLocale();
-const open = ref(false);
-const { start: close, stop: keepOpen } = useTimeoutFn(() => (open.value = false), 150, {
-  immediate: false,
-});
-function show() {
-  keepOpen();
-  open.value = true;
-}
 const dateFormat = computed(
   () =>
     new Intl.DateTimeFormat(locale.value, {
@@ -87,106 +82,104 @@ const dot =
 </script>
 
 <template>
-  <Popover v-model:open="open">
-    <PopoverAnchor v-if="compact" as-child>
-      <span
-        class="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-end gap-2 rounded-sm"
-        tabindex="0"
-        role="img"
-        :aria-label="
-          [...statuses.map((s) => `${s.label}: ${s.detail}`), scheduleText]
-            .filter(Boolean)
-            .join('. ')
-        "
-        @pointerenter="show"
-        @pointerleave="close()"
-        @focus="show"
-        @blur="close()"
-      >
-        <Icon v-if="schedules.length" name="clock" class="text-scheduled text-[10px]" />
+  <Tooltip :delay="0" :close-delay="150">
+    <TooltipTrigger v-if="compact">
+      <template #render="{ props: trigger }">
         <span
-          v-if="draft"
-          :class="dot"
-          data-status="drafts"
-          :data-exists="!!draft"
-          aria-hidden="true"
-        />
-        <span
-          v-if="published"
-          :class="dot"
-          data-status="published"
-          :data-exists="!!published"
-          aria-hidden="true"
-        />
-      </span>
-    </PopoverAnchor>
+          v-bind="trigger"
+          class="inline-flex min-h-6 min-w-6 shrink-0 items-center justify-end gap-2 rounded-sm"
+          tabindex="0"
+          role="img"
+          :aria-label="
+            [...statuses.map((s) => `${s.label}: ${s.detail}`), scheduleText]
+              .filter(Boolean)
+              .join('. ')
+          "
+        >
+          <Icon v-if="schedules.length" name="clock" class="text-scheduled text-[10px]" />
+          <span
+            v-if="draft"
+            :class="dot"
+            data-status="drafts"
+            :data-exists="!!draft"
+            aria-hidden="true"
+          />
+          <span
+            v-if="published"
+            :class="dot"
+            data-status="published"
+            :data-exists="!!published"
+            aria-hidden="true"
+          />
+        </span>
+      </template>
+    </TooltipTrigger>
     <span v-else class="inline-flex shrink-0 items-center gap-1" role="group">
-      <Tooltip v-for="status in statuses" :key="status.value">
-        <TooltipTrigger as-child>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            class="h-6 gap-1.5 rounded-full border px-2.5 text-xs font-normal"
-            :class="
-              perspective === status.value
-                ? {
-                    'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-300':
-                      status.value === 'drafts' && status.exists,
-                    'border-border bg-border': status.value === 'drafts' && !status.exists,
-                    'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300':
-                      status.value === 'published',
-                  }
-                : 'border-border text-muted-foreground'
-            "
-            :aria-pressed="perspective === status.value"
-            :disabled="switching || (status.value === 'published' && !published)"
-            @click="set(status.value)"
-          >
-            <span
-              :class="[dot]"
-              :data-status="status.value"
-              :data-exists="!!status.exists"
-              aria-hidden="true"
-            />
-            <!-- On a small screen, only the active status shows its label. -->
-            <span :class="perspective !== status.value && 'max-sm:sr-only'">{{
-              status.label
-            }}</span>
-          </Button>
+      <Tooltip v-for="status in statuses" :key="status.value" :delay="300">
+        <TooltipTrigger>
+          <template #render="{ props: trigger }">
+            <Button
+              v-bind="trigger"
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="focus-visible:border-ring hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 h-6 gap-1.5 rounded-full border px-2.5 text-xs font-normal"
+              :class="
+                perspective === status.value
+                  ? {
+                      'border-amber-500/30 bg-amber-500/15 text-amber-600 dark:text-amber-300':
+                        status.value === 'drafts' && status.exists,
+                      'border-border bg-border': status.value === 'drafts' && !status.exists,
+                      'border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300':
+                        status.value === 'published',
+                    }
+                  : 'border-border text-muted-foreground'
+              "
+              :aria-pressed="perspective === status.value"
+              :disabled="switching || (status.value === 'published' && !published)"
+              @click="set(status.value)"
+            >
+              <span
+                :class="[dot]"
+                :data-status="status.value"
+                :data-exists="!!status.exists"
+                aria-hidden="true"
+              />
+              <!-- On a small screen, only the active status shows its label. -->
+              <span :class="perspective !== status.value && 'max-sm:sr-only'">{{
+                status.label
+              }}</span>
+            </Button>
+          </template>
         </TooltipTrigger>
-        <TooltipContent align="center" side="bottom">
+        <TooltipContent side="bottom">
+          <TooltipArrow />
           <time v-if="status.savedAt && status.exists" :datetime="status.savedAt">{{
             dateFormat.format(new Date(status.savedAt))
           }}</time>
           <span v-else>{{ status.detail }}</span>
         </TooltipContent>
       </Tooltip>
-      <PopoverAnchor v-if="schedules.length" as-child>
-        <span
-          class="border-scheduled/30 bg-scheduled/10 text-scheduled inline-flex size-6 items-center justify-center rounded-full border"
-          tabindex="0"
-          role="img"
-          :aria-label="`${t('documents.scheduled')}: ${scheduleText}`"
-          @pointerenter="show"
-          @pointerleave="close()"
-          @focus="show"
-          @blur="close()"
-        >
-          <Icon name="clock" class="text-[10px]" />
-        </span>
-      </PopoverAnchor>
+      <TooltipTrigger v-if="schedules.length">
+        <template #render="{ props: trigger }">
+          <span
+            v-bind="trigger"
+            class="border-scheduled/30 bg-scheduled/10 text-scheduled inline-flex size-6 items-center justify-center rounded-full border"
+            tabindex="0"
+            role="img"
+            :aria-label="`${t('documents.scheduled')}: ${scheduleText}`"
+          >
+            <Icon name="clock" class="text-[10px]" />
+          </span>
+        </template>
+      </TooltipTrigger>
     </span>
-    <PopoverContent
+    <!-- Several lines, so it looks like a popover. -->
+    <TooltipContent
       side="bottom"
-      align="center"
       :align-offset="-12"
       :side-offset="6"
-      class="w-auto min-w-44 gap-3 p-3 text-xs"
-      @open-auto-focus.prevent
-      @close-auto-focus.prevent
-      @pointerenter="keepOpen"
-      @pointerleave="close()"
+      class="bg-popover text-popover-foreground ring-foreground/10 min-w-44 flex-col items-stretch gap-3 rounded-lg p-3 shadow-md ring-1"
     >
       <template v-if="compact">
         <div
@@ -213,6 +206,6 @@ const dot =
         </div>
         <Icon name="clock" class="text-scheduled mt-0.5 text-[10px]" />
       </div>
-    </PopoverContent>
-  </Popover>
+    </TooltipContent>
+  </Tooltip>
 </template>

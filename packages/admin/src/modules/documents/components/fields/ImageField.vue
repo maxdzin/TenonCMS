@@ -8,7 +8,7 @@ const model = defineModel<any>();
 </script>
 
 <template>
-  <FieldFrame v-bind="props" unlabeled v-slot="{ invalid }">
+  <FieldFrame v-bind="props" group unlabeled v-slot="{ invalid }">
     <MediaField v-model="model" :field="field" :invalid="invalid" />
   </FieldFrame>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FieldProps } from "./types";
 import FieldFrame from "./FieldFrame.vue";
-import { Textarea } from "@/shared/components/ui/textarea";
+import { Textarea } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<"textarea">>();
 const model = defineModel<any>();
@@ -13,7 +13,8 @@ const minHeight = `calc(${props.field.rows ?? 8}lh + 1rem + 2px)`;
   <FieldFrame v-bind="props" v-slot="{ id, attrs, invalid }">
     <Textarea
       :id="id"
-      v-model="model"
+      :model-value="model ?? ''"
+      @update:model-value="model = $event"
       :style="{ minHeight }"
       v-bind="attrs"
       :aria-invalid="invalid"

@@ -134,8 +134,7 @@ it("creates a user with a generated password", async () => {
   const { root, router } = await render("/users/new");
   await vi.waitFor(() => expect(root.textContent).toContain("Set password"));
   const tab = root.querySelector<HTMLButtonElement>("[data-testid=new-user-create-tab]")!;
-  tab.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
-  tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+  tab.click();
   await vi.waitFor(() => expect(root.querySelector("#new-user-name")).not.toBeNull());
   await fill(root, "#new-user-email", "ed@b.co");
   await fill(root, "#new-user-name", "Ed");

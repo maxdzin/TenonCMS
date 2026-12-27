@@ -8,18 +8,20 @@ import { client, CmsError, schema } from "@/shared/api";
 import MediaLibrary from "@/modules/media/components/MediaLibrary.vue";
 import MediaRenameDialog from "../components/dialogs/MediaRenameDialog.vue";
 import MediaFile from "./MediaFile.vue";
-import { Sheet, SheetContent } from "@/shared/components/ui/sheet";
-import { Progress } from "@/shared/components/ui/progress";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { Button } from "@/shared/components/ui/button";
+  Button,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Progress,
+  ProgressIndicator,
+  ProgressTrack,
+} from "tenoncms/admin/ui/vue";
 import Icon from "@/shared/components/Icon.vue";
 import { storeThumbnail } from "@/modules/media/thumbnail";
+import SideSheet from "@/shared/components/SideSheet.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -105,30 +107,34 @@ async function rename(to: string) {
     @open="(id) => router.push({ path: route.path, query: { ...route.query, file: id } })"
   >
     <template #actions>
-      <DropdownMenu v-if="folder || schema.media?.thumbnails">
-        <DropdownMenuTrigger as-child>
-          <Button type="button" size="icon" variant="ghost" :aria-label="t('common.advanced')">
-            <Icon name="ellipsis" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="min-w-48">
-          <DropdownMenuItem v-if="folder" @select="startRename">{{
-            t("media.renameFolder")
-          }}</DropdownMenuItem>
-          <DropdownMenuSeparator v-if="folder && schema.media?.thumbnails" />
-          <DropdownMenuItem v-if="schema.media?.thumbnails" @select="createPreviews">{{
+      <Menu v-if="folder || schema.media?.thumbnails">
+        <MenuTrigger
+          class="tn-button"
+          data-size="icon"
+          data-variant="ghost"
+          :aria-label="t('common.advanced')"
+        >
+          <Icon name="ellipsis" />
+        </MenuTrigger>
+        <MenuContent align="end" class="min-w-48">
+          <MenuItem v-if="folder" @select="startRename">{{ t("media.renameFolder") }}</MenuItem>
+          <MenuSeparator v-if="folder && schema.media?.thumbnails" />
+          <MenuItem v-if="schema.media?.thumbnails" @select="void createPreviews()">{{
             t("media.createPreviews")
-          }}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          }}</MenuItem>
+        </MenuContent>
+      </Menu>
     </template>
     <template #status>
       <p v-if="error" class="text-destructive text-sm" role="alert">{{ error }}</p>
       <div v-if="job" class="text-sm" role="status">
         <Progress
-          :model-value="job.total ? (job.done / job.total) * 100 : 100"
-          class="mb-1 h-1.5"
-        />
+          :value="job.total ? (job.done / job.total) * 100 : 100"
+          :aria-label="t('media.processingFiles', { done: job.done, total: job.total })"
+          class="mb-1"
+        >
+          <ProgressTrack class="h-1.5"><ProgressIndicator /></ProgressTrack>
+        </Progress>
         <p v-if="job.done < job.total">
           {{ t("media.creatingPreviews", { done: job.done, total: job.total }) }}
         </p>
@@ -149,21 +155,16 @@ async function rename(to: string) {
     :busy="renameBusy"
     @submit="rename"
   />
-  <Sheet v-model:open="detailOpen">
-    <SheetContent
-      class="gap-0 overflow-hidden data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
-      :aria-describedby="undefined"
-    >
-      <MediaFile
-        v-if="file"
-        :key="file"
-        :id="file"
-        @saved="library?.load()"
-        @deleted="
-          detailOpen = false;
-          library?.load();
-        "
-      />
-    </SheetContent>
-  </Sheet>
+  <SideSheet v-model:open="detailOpen" class="w-full gap-0 overflow-hidden sm:max-w-lg">
+    <MediaFile
+      v-if="file"
+      :key="file"
+      :id="file"
+      @saved="library?.load()"
+      @deleted="
+        detailOpen = false;
+        library?.load();
+      "
+    />
+  </SideSheet>
 </template>

@@ -2,11 +2,10 @@
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import { client, schema } from "@/shared/api";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import ConfirmDialog from "../components/ConfirmDialog.vue";
+import { Button, Card, CardContent } from "tenoncms/admin/ui/vue";
 import UserPane from "../components/UserPane.vue";
 import UserStatus from "../components/UserStatus.vue";
 import { rows } from "../status";
@@ -38,10 +37,18 @@ async function resend() {
   await ctx.load().catch(() => {});
 }
 
-const confirmOpen = ref(false);
 async function revoke() {
+  const { id, email } = invite.value!;
+  const confirmed = await confirm({
+    title: t("users.confirm.revoke.title", { email }),
+    description: t("users.confirm.revoke.text"),
+    confirmLabel: t("users.revoke"),
+    destructive: true,
+  });
+  if (!confirmed) return;
+
   try {
-    await client.invites.revoke(invite.value!.id);
+    await client.invites.revoke(id);
   } catch (e) {
     return toast.error((e as Error).message);
   }
@@ -70,16 +77,8 @@ async function revoke() {
       <Button variant="outline" @click="resend">
         {{ t(schema.email ? "users.resend" : "users.newLink") }}
       </Button>
-      <Button variant="destructive" @click="confirmOpen = true">{{ t("users.revoke") }}</Button>
+      <Button variant="destructive" @click="revoke">{{ t("users.revoke") }}</Button>
     </div>
-    <ConfirmDialog
-      v-model:open="confirmOpen"
-      :title="t('users.confirm.revoke.title', { email: invite.email })"
-      :text="t('users.confirm.revoke.text')"
-      :action="t('users.revoke')"
-      destructive
-      @confirm="revoke"
-    />
   </UserPane>
   <p v-else-if="!ctx.loading.value" class="text-muted-foreground flex-1 p-6 text-sm">
     {{ t("users.notFound") }}

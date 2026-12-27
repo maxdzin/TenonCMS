@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
+import type { UserConfig } from "vite";
 import { defineConfig } from "vitest/config";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -20,9 +21,35 @@ try {
 // The example dev server serves the API. `pnpm dev:<example>` sets CMS_URL.
 const target = process.env.CMS_URL ?? "http://localhost:4321";
 
+// Vue is bundled in. Hosts plug in through `mount(el)`, so no shared runtime is needed.
+const bundle = (name: string, entry: string) => ({
+  entry: { [name]: entry },
+  formats: ["es" as const],
+  fileName: () => `${name}.js`,
+});
+
+// The bar runs on the site's pages, where every byte counts. In one bundle with the admin, it would also load the parts of
+// Vue and UI SDK that only the admin uses.
+const bundles: Pick<UserConfig, "environments" | "builder"> = {
+  environments: {
+    client: { build: { lib: bundle("mount", "src/index.ts") } },
+    bar: { consumer: "client", build: { lib: bundle("bar", "src/admin-bar/index.ts") } },
+  },
+  builder: {
+    async buildApp({ build, environments }) {
+      await build(environments.client!);
+      await build(environments.bar!);
+    },
+  },
+};
+
 export default defineConfig(({ command }) => ({
   plugins: [vue(), tailwindcss(), iconGroups(path.resolve(import.meta.dirname, "src"))],
-  test: { css: { include: [/richtext\/style\.css/] } },
+  test: {
+    css: { include: [/richtext\/style\.css/] },
+    // What UI SDK needs from happy-dom. Its development warnings fail a test.
+    setupFiles: ["../admin-ui/src/contract/setup.ts"],
+  },
   // vue-i18n feature flags: Composition API only, no devtools in production.
   define: {
     __VUE_I18N_FULL_INSTALL__: false,
@@ -35,15 +62,10 @@ export default defineConfig(({ command }) => ({
     ...(command === "build" && { "process.env.NODE_ENV": JSON.stringify("production") }),
   },
   build: {
-    // Vue is bundled in. Hosts plug in through `mount(el)`, so no shared runtime is needed.
-    lib: {
-      entry: { mount: "src/index.ts", bar: "src/admin-bar/index.ts" },
-      formats: ["es"],
-      fileName: (_, name) => `${name}.js`,
-    },
     outDir: "../core/dist/admin",
     emptyOutDir: false,
   },
+  ...(command === "build" && bundles),
   css: {
     postcss: {
       plugins: [
@@ -69,6 +91,12 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
+      // The kit by its public name, from the source, so that the admin needs no built kit.
+      "tenoncms/admin/ui/vue": path.resolve(import.meta.dirname, "../admin-ui/src/vue/index.ts"),
+      "tenoncms/admin/ui/theme.css": path.resolve(
+        import.meta.dirname,
+        "../admin-ui/src/styles/theme.css",
+      ),
     },
   },
   server: {

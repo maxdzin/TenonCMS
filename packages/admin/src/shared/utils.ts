@@ -1,5 +1,3 @@
-export { cn } from "cn";
-
 const units: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31536e6],
   ["month", 2592e6],

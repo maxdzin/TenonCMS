@@ -8,8 +8,7 @@ import ItemList from "./ItemList.vue";
 import ItemTree from "./ItemTree.vue";
 import SharedMarker from "./SharedMarker.vue";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { FieldSet, FieldLegend, FieldDescription } from "@/shared/components/ui/field";
+import { Button, FieldDescription, FieldLegend, FieldSet } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<"array" | "blocks">>();
 const model = defineModel<any>();

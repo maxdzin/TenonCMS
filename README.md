@@ -174,15 +174,15 @@ For more, read [Configuration][configuration] and [How Tenon works][how-it-works
 
 ## Built with
 
-| Library                                                                                           | What it does in Tenon           |
-| ------------------------------------------------------------------------------------------------- | ------------------------------- |
-| [Hono](https://hono.dev)                                                                          | The HTTP API, on web standards  |
-| [Vite](https://vite.dev)                                                                          | Bundles the admin with your app |
-| [Kysely](https://kysely.dev)                                                                      | SQL on every supported database |
-| [Better Auth](https://better-auth.com)                                                            | Sign-in, sessions and passkeys  |
-| [Zod](https://zod.dev)                                                                            | Validation from the schema      |
-| [Tiptap](https://tiptap.dev)                                                                      | The rich text editor            |
-| [Vue](https://vuejs.org), [Reka UI](https://reka-ui.com), [Tailwind CSS](https://tailwindcss.com) | The admin                       |
+| Library                                                                                         | What it does in Tenon           |
+| ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| [Hono](https://hono.dev)                                                                        | The HTTP API, on web standards  |
+| [Vite](https://vite.dev)                                                                        | Bundles the admin with your app |
+| [Kysely](https://kysely.dev)                                                                    | SQL on every supported database |
+| [Better Auth](https://better-auth.com)                                                          | Sign-in, sessions and passkeys  |
+| [Zod](https://zod.dev)                                                                          | Validation from the schema      |
+| [Tiptap](https://tiptap.dev)                                                                    | The rich text editor            |
+| [Vue](https://vuejs.org), [UI SDK](https://ui-sdk.dev), [Tailwind CSS](https://tailwindcss.com) | The admin                       |
 
 ## Documentation
 

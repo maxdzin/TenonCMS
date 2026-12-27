@@ -8,7 +8,7 @@ const model = defineModel<any>();
 </script>
 
 <template>
-  <FieldFrame v-bind="props" v-slot="{ id, required, invalid }">
+  <FieldFrame v-bind="props" group v-slot="{ id, required, invalid }">
     <LinkInput
       :id="id"
       v-model="model"

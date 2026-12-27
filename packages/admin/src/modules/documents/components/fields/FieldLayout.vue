@@ -7,7 +7,7 @@ import { focusKey } from "@/modules/documents/fields";
 import { layout as arrange, type Section } from "@/modules/documents/layout";
 import FieldSection from "./FieldSection.vue";
 import Icon from "@/shared/components/Icon.vue";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { Tabs, TabsPanel, TabsList, TabsTab } from "tenoncms/admin/ui/vue";
 
 // Places fields by the `tabs` and `fieldsets` of their owner and their own `width`. The caller renders each field.
 // `show`: whether a field applies now. A field with `hidden` never renders. `path`: dot path of the owner in `errors` and `focusKey`, empty at the top.
@@ -72,9 +72,9 @@ watch(
         <template #field="p"><slot name="field" v-bind="p" /></template>
       </FieldSection>
     </template>
-    <Tabs v-if="arranged.tabs.length" v-model="tab" class="min-w-0 gap-4">
+    <Tabs v-if="arranged.tabs.length" v-model:value="tab" class="min-w-0 gap-4">
       <TabsList>
-        <TabsTrigger v-for="x in arranged.tabs" :key="x.key" :value="x.key">
+        <TabsTab v-for="x in arranged.tabs" :key="x.key" :value="x.key">
           <Icon v-if="layout.tabs?.[x.key]?.icon" :name="layout.tabs[x.key].icon!" />
           {{ text(layout.tabs?.[x.key]?.label) ?? x.key }}
           <span
@@ -83,9 +83,9 @@ watch(
             role="img"
             :aria-label="t('documents.hasErrors')"
           />
-        </TabsTrigger>
+        </TabsTab>
       </TabsList>
-      <TabsContent
+      <TabsPanel
         v-for="x in arranged.tabs"
         :key="x.key"
         :value="x.key"
@@ -103,7 +103,7 @@ watch(
             <template #field="p"><slot name="field" v-bind="p" /></template>
           </FieldSection>
         </template>
-      </TabsContent>
+      </TabsPanel>
     </Tabs>
   </div>
 </template>

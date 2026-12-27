@@ -1,0 +1,20 @@
+@layer components {
+  .tn-otp-input {
+    @apply flex items-center justify-center gap-2 data-disabled:opacity-50;
+  }
+  .tn-otp-input-group {
+    @apply flex items-center gap-2;
+  }
+  .tn-otp-input-slot {
+    @apply border-input dark:bg-input/30 flex size-11 items-center justify-center rounded-lg border bg-transparent text-center text-lg transition-colors data-disabled:cursor-not-allowed;
+    &[data-active] {
+      @apply border-ring ring-ring/50 ring-3;
+    }
+    &[data-fake-caret]::after {
+      @apply bg-foreground h-5 w-px content-[''] motion-safe:animate-pulse;
+    }
+  }
+  .tn-otp-input:has([aria-invalid="true"]) .tn-otp-input-slot {
+    @apply border-destructive ring-destructive/20 dark:ring-destructive/40 ring-3;
+  }
+}

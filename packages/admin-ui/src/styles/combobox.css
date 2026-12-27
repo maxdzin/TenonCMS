@@ -1,0 +1,73 @@
+/* The input looks like every other one, see `input.css`. */
+@layer components {
+  .tn-combobox-content {
+    --list-height: var(--available-height);
+    @apply ring-foreground/10 bg-popover text-popover-foreground m-0 max-h-72 w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-lg border-0 px-0.5 py-0 shadow-md ring-1 outline-none;
+    /* A search field inside the popup. */
+    &:has(> .tn-input-group) {
+      @apply max-h-none rounded-xl p-1;
+      & .tn-combobox-list {
+        @apply max-h-[min(--spacing(72),calc(var(--list-height)---spacing(11)))];
+      }
+      & .tn-combobox-item {
+        @apply data-highlighted:bg-muted data-highlighted:text-foreground rounded-sm py-1.5 pl-2;
+      }
+      & .tn-combobox-empty:not(:empty) {
+        @apply py-6;
+      }
+    }
+    & > .tn-input-group {
+      @apply bg-input/30 border-input/30 m-1 mb-0 h-8 w-auto shadow-none;
+      &:has(> .tn-input:focus-visible) {
+        @apply border-input/30 ring-0;
+      }
+      & > .tn-input {
+        @apply h-full;
+      }
+    }
+  }
+  .tn-combobox-list {
+    @apply max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))] scroll-py-1 scrollbar-none overflow-y-auto p-1 empty:p-0;
+  }
+  .tn-combobox-item {
+    @apply data-highlighted:bg-accent data-highlighted:text-accent-foreground data-highlighted:**:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4;
+  }
+  .tn-combobox-item-indicator {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    @apply pointer-events-none absolute right-2 flex size-4 items-center justify-center;
+    &:empty::before {
+      @apply size-[1.2em] shrink-0 bg-current content-[''];
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+  .tn-combobox-group-label {
+    @apply text-muted-foreground px-2 py-1.5 text-xs;
+  }
+  .tn-combobox-separator {
+    @apply bg-border -mx-1 my-1 h-px;
+  }
+  .tn-combobox-empty,
+  .tn-combobox-status {
+    @apply text-muted-foreground w-full py-2 text-center text-sm empty:p-0;
+  }
+
+  /* The chosen values and the input behind them, in one box. */
+  .tn-combobox-chips {
+    @apply border-input focus-within:border-ring focus-within:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md border px-1.5 py-1 shadow-xs focus-within:ring-3;
+    & > .tn-input {
+      @apply h-6 min-w-24 flex-1 rounded-none border-0 bg-transparent px-1 py-0 text-sm ring-0 dark:bg-transparent;
+    }
+  }
+  .tn-combobox-chip {
+    @apply bg-muted dark:bg-secondary text-secondary-foreground inline-flex h-6 items-center gap-0.5 rounded-md pl-2 text-xs outline-none data-disabled:opacity-50;
+  }
+  /* Without an icon inside, it draws a cross. */
+  .tn-combobox-chip-remove {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+    @apply hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 focus-visible:ring-ring/50 inline-flex size-6 items-center justify-center rounded-md outline-none focus-visible:ring-3 data-disabled:pointer-events-none;
+    &:empty::before {
+      @apply size-[1.4em] bg-current content-[''];
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+}

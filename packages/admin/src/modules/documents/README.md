@@ -34,31 +34,31 @@ Bulk publish, unpublish and delete (`useBulkActions()`) send one request to `POS
 
 ## Files
 
-| Path                                                         | Responsibility                                                                                |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `views/CollectionList.vue`                                   | Chooses the table or the pane list.                                                           |
-| `views/CollectionTable.vue`                                  | Toolbar, table, pagination, bulk bar and row menu.                                            |
-| `views/CollectionPaneList.vue`                               | The list next to the open document: filters, fields and thumbnails.                           |
-| `views/CollectionDocument.vue`                               | The document pane inside the table layout.                                                    |
-| `composables/useListLocale.ts`                               | The language a list reads, and whether a document has a version in it.                        |
-| `composables/useScheduledByDoc.ts`                           | The scheduled jobs of a list, by document id.                                                 |
-| `composables/useReorder.ts`                                  | Whether a collection has a custom order, and moving a document of a loaded list in it.        |
-| `table/filters.ts`                                           | Filter comparisons per column kind, and `putFilter()`.                                        |
-| `table/url-state.ts`                                         | Route query to table state and back.                                                          |
-| `table/query.ts`                                             | Table state to `find` options.                                                                |
-| `table/columns.ts`                                           | Available and visible columns.                                                                |
-| `table/cells.ts`                                             | Cell values as text, and which paths to populate.                                             |
-| `table/export.ts`                                            | CSV export of all matching rows or of one page, with progress.                                |
-| `table/composables/useTableState.ts`                         | The table state in the route query, the search box and the page size.                         |
-| `table/composables/useTableRows.ts`                          | Loads a page, its count and its scheduled jobs; holds the selection.                          |
-| `table/composables/useBulkActions.ts`                        | Bulk publish, unpublish and delete, with the confirm for broken links.                        |
-| `table/composables/useTableColumns.ts`                       | The stored visible columns of a collection.                                                   |
-| `table/composables/useChoices.ts`                            | Filter values: fixed choices, relation search, chip labels.                                   |
-| `table/composables/useCsvExport.ts`                          | `exportCsv()` with column names and labels in the admin's language.                           |
-| `table/components/TableFilterForm.vue`                       | The condition of one filter, new or edited.                                                   |
-| `table/components/TableExportSheet.vue`                      | Rows, columns, values, language and separator of an export.                                   |
-| `table/components/ChoiceCards.vue`                           | A radio group of cards, for the export options.                                               |
-| `table/components/Table*.vue`                                | Cell, row menu, filter menu, filter chips, display menu and bulk bar.                         |
-| `../../shared/components/data-table/DataTable.vue`           | The generic table: sort, selection, row menu, column and row order. Jobs and cron use it too. |
-| `../../shared/components/data-table/DataTablePagination.vue` | Range, page size, previous, next and page numbers.                                            |
-| `../../shared/composables/useSortableRows.ts`                | Drag and drop of whole rows, and the Alt + arrow key step.                                    |
+| Path                                                         | Responsibility                                                                          |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `views/CollectionList.vue`                                   | Chooses the table or the pane list.                                                     |
+| `views/CollectionTable.vue`                                  | Toolbar, table, pagination, bulk bar and row menu.                                      |
+| `views/CollectionPaneList.vue`                               | The list next to the open document: filters, fields and thumbnails.                     |
+| `views/CollectionDocument.vue`                               | The document pane inside the table layout.                                              |
+| `composables/useListLocale.ts`                               | The language a list reads, and whether a document has a version in it.                  |
+| `composables/useScheduledByDoc.ts`                           | The scheduled jobs of a list, by document id.                                           |
+| `composables/useReorder.ts`                                  | Whether a collection has a custom order, and moving a document of a loaded list in it.  |
+| `table/filters.ts`                                           | Filter comparisons per column kind, and `putFilter()`.                                  |
+| `table/url-state.ts`                                         | Route query to table state and back.                                                    |
+| `table/query.ts`                                             | Table state to `find` options.                                                          |
+| `table/columns.ts`                                           | Available and visible columns.                                                          |
+| `table/cells.ts`                                             | Cell values as text, and which paths to populate.                                       |
+| `table/export.ts`                                            | CSV export of all matching rows or of one page, with progress.                          |
+| `table/composables/useTableState.ts`                         | The table state in the route query, the search box and the page size.                   |
+| `table/composables/useTableRows.ts`                          | Loads a page, its count and its scheduled jobs; holds the selection.                    |
+| `table/composables/useBulkActions.ts`                        | Bulk publish, unpublish and delete, with the confirm for broken links.                  |
+| `table/composables/useTableColumns.ts`                       | The stored visible columns of a collection.                                             |
+| `table/composables/useChoices.ts`                            | Filter values: fixed choices, relation search, chip labels.                             |
+| `table/composables/useCsvExport.ts`                          | `exportCsv()` with column names and labels in the admin's language.                     |
+| `table/components/TableFilterForm.vue`                       | The condition of one filter, new or edited.                                             |
+| `table/components/TableExportSheet.vue`                      | Rows, columns, values, language and separator of an export.                             |
+| `table/components/ChoiceCards.vue`                           | A radio group of cards, for the export options.                                         |
+| `table/components/Table*.vue`                                | Cell, row menu, filter menu, filter chips, display menu and bulk bar.                   |
+| `../../shared/components/data-table/DataTable.vue`           | The kit's table in the admin's language, with rows that move. Jobs and cron use it too. |
+| `../../shared/components/data-table/DataTablePagination.vue` | The kit's pagination in the admin's language.                                           |
+| `../../shared/composables/useSortableRows.ts`                | Drag and drop of whole rows, and the Alt + arrow key step.                              |

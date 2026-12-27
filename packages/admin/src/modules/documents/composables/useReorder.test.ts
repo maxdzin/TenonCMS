@@ -1,16 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
-import { toast } from "vue-sonner";
+import { ref } from "vue";
+import { toast } from "@/shared/toast";
 import { client } from "@/shared/api";
-import { pendingConfirm } from "@/shared/composables/useAction";
+import { confirm } from "@/shared/confirm";
 import { placementOf, useHasCustomOrder, useReorder } from "./useReorder";
 
-vi.mock("vue-sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/shared/toast", () => ({ toast: { error: vi.fn() } }));
+vi.mock("@/shared/confirm", () => ({ confirm: vi.fn() }));
 
 afterEach(() => {
   vi.restoreAllMocks();
-  pendingConfirm.value = undefined;
+  vi.mocked(confirm).mockReset();
 });
 
 const ids = ["a", "b", "c", "d"];
@@ -69,26 +70,20 @@ describe("useReorder", () => {
 
   it("sends the order on screen after a yes when it replaces the custom order", async () => {
     const sent = vi.spyOn(client, "reorder").mockResolvedValue();
+    vi.mocked(confirm).mockResolvedValue(true);
     const { list, reorder } = mount(true);
 
-    const done = reorder(3, 0, { sort: "title", locale: "de" });
-    await nextTick();
-    pendingConfirm.value!.answer(true);
-
-    expect(await done).toBe(true);
+    expect(await reorder(3, 0, { sort: "title", locale: "de" })).toBe(true);
     expect(sent).toHaveBeenCalledWith("faq", "d", { before: "a" }, { sort: "title", locale: "de" });
     expect(order(list)).toEqual(["d", "a", "b", "c"]);
   });
 
   it("keeps the list as it is when the editor says no", async () => {
     const sent = vi.spyOn(client, "reorder").mockResolvedValue();
+    vi.mocked(confirm).mockResolvedValue(false);
     const { list, reorder } = mount(true);
 
-    const done = reorder(3, 0, { sort: "title" });
-    await nextTick();
-    pendingConfirm.value!.answer(false);
-
-    expect(await done).toBe(false);
+    expect(await reorder(3, 0, { sort: "title" })).toBe(false);
     expect(sent).not.toHaveBeenCalled();
     expect(order(list)).toEqual(ids);
   });
@@ -99,7 +94,7 @@ describe("useReorder", () => {
 
     expect(await reorder(0, 1, { sort: "-updatedAt" })).toBe(true);
 
-    expect(pendingConfirm.value).toBeUndefined();
+    expect(confirm).not.toHaveBeenCalled();
     expect(sent).toHaveBeenCalledWith("faq", "a", { after: "b" }, { sort: "-updatedAt" });
     expect(has.value).toBe(true);
   });

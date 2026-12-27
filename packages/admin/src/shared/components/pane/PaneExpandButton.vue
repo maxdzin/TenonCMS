@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, inject } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { paneExpansionKey } from "@/shared/composables/usePanes";
-import { Button } from "../ui/button";
+import { Button, usePaneExpansion } from "tenoncms/admin/ui/vue";
 import Icon from "../Icon.vue";
 import WithTooltip from "../WithTooltip.vue";
 const props = withDefaults(defineProps<{ expanded?: boolean }>(), { expanded: undefined });
 const emit = defineEmits<{ toggle: [] }>();
-const pane = inject(paneExpansionKey, undefined);
+const pane = usePaneExpansion();
 const { t } = useI18n();
 const active = computed(() => props.expanded ?? pane?.expanded.value ?? false);
 function toggle() {
@@ -19,8 +18,10 @@ function toggle() {
   <WithTooltip
     v-if="(pane || expanded !== undefined) && !pane?.stacked.value"
     :label="t(active ? 'pane.restore' : 'pane.maximize')"
+    v-slot="{ props: tip }"
   >
     <Button
+      v-bind="tip"
       type="button"
       variant="ghost"
       size="icon-sm"

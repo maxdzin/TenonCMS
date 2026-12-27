@@ -2,8 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "tenoncms/admin/ui/vue";
 import type { TableColumn } from "@/modules/documents/table/columns";
 import type { TableFilter } from "@/modules/documents/table/filters";
 import TableFilterForm from "./TableFilterForm.vue";
@@ -64,17 +63,14 @@ function change(from: TableFilter, to: TableFilter) {
         :open="editing === idOf(filter)"
         @update:open="(o) => (editing = o ? idOf(filter) : undefined)"
       >
-        <PopoverTrigger as-child>
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            class="h-full min-w-0 justify-start rounded-r-none px-2 text-xs font-normal"
-            :aria-label="t('table.editFilter', { filter: chip(filter)!.label })"
-            :data-testid="`chip-edit-${idOf(filter)}`"
-          >
-            <span class="truncate">{{ chip(filter)!.label }}</span>
-          </Button>
+        <PopoverTrigger
+          data-variant="ghost"
+          data-size="xs"
+          class="tn-button h-full min-w-0 justify-start rounded-r-none px-2 text-xs font-normal"
+          :aria-label="t('table.editFilter', { filter: chip(filter)!.label })"
+          :data-testid="`chip-edit-${idOf(filter)}`"
+        >
+          <span class="truncate">{{ chip(filter)!.label }}</span>
         </PopoverTrigger>
         <PopoverContent align="start" class="w-64 gap-2 p-2">
           <span class="text-sm font-medium">{{ label(chip(filter)!.column) }}</span>

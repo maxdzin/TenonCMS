@@ -1,0 +1,58 @@
+/* Markup only: put these classes on any element. */
+@layer components {
+  .tn-card {
+    @apply ring-foreground/10 bg-card text-card-foreground flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 has-[>img:first-child]:pt-0;
+    &:has(> .tn-card-footer) {
+      @apply pb-0;
+    }
+    &:where([data-size="sm"]) {
+      @apply gap-3 py-3;
+      & > .tn-card-title,
+      & .tn-card-title {
+        @apply text-sm;
+      }
+    }
+  }
+  .tn-card-header {
+    @apply grid auto-rows-min items-start gap-1 rounded-t-xl px-4;
+    &:has(> .tn-card-action) {
+      @apply grid-cols-[1fr_auto];
+    }
+    &:has(> .tn-card-description) {
+      @apply grid-rows-[auto_auto];
+    }
+  }
+  .tn-card-title {
+    @apply text-base font-medium;
+    /* Not `leading-snug`, which would also change the line height of a `text-*` utility on the title. */
+    line-height: 1.375;
+  }
+  .tn-card-description {
+    @apply text-muted-foreground text-sm;
+  }
+  .tn-card-action {
+    @apply col-start-2 row-span-2 row-start-1 self-start justify-self-end;
+  }
+  .tn-card-content {
+    @apply px-4;
+  }
+  .tn-card-footer {
+    @apply bg-muted/50 flex items-center rounded-b-xl border-t p-4;
+  }
+  .tn-card:where([data-size="sm"]) > :is(.tn-card-header, .tn-card-content) {
+    @apply px-3;
+  }
+  .tn-card:where([data-size="sm"]) > .tn-card-footer {
+    @apply p-3;
+  }
+
+  .tn-separator {
+    @apply bg-border shrink-0;
+    &:not([data-orientation="vertical"]) {
+      @apply h-px w-full;
+    }
+    &[data-orientation="vertical"] {
+      @apply w-px self-stretch;
+    }
+  }
+}

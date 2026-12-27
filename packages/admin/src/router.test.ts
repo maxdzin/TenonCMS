@@ -12,6 +12,14 @@ import { addAdminPages, createAdminRouter } from "./router";
 
 beforeAll(loadViews);
 
+const tenon = {
+  base: "/admin",
+  navigate: vi.fn(),
+  reload: async () => {},
+  toast: vi.fn() as never,
+  confirm: vi.fn(),
+};
+
 let app: App | undefined;
 afterEach(() => {
   app?.unmount();
@@ -82,7 +90,7 @@ it("shows the page title as text by default, without breadcrumbs", async () => {
   app = createApp({ render: () => h(PageTitle, { value: true }) })
     .use(router)
     .use(i18n)
-    .provide(tenonKey, { base: "/admin", navigate: vi.fn(), reload: async () => {} });
+    .provide(tenonKey, tenon);
   app.mount(root);
   await nextTick();
   expect(root.textContent).toBe("Stats");
@@ -131,7 +139,7 @@ async function loaded(options: { load?: true } = { load: true }) {
     .use(createHead())
     .use(i18n)
     .provide(registryKey, { stats: async () => mount, header: async () => header })
-    .provide(tenonKey, { base: "/admin", navigate: vi.fn(), reload: async () => {} })
+    .provide(tenonKey, tenon)
     .provide(pageDataKey, shallowRef())
     .provide(sessionKey, { expire } as never);
   app.mount(root);

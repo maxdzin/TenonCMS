@@ -97,8 +97,8 @@ jobs:
             run: pnpm --filter tenoncms exec vitest run --project sqlite
           - name: core (workerd)
             run: pnpm --filter tenoncms exec vitest run --project workerd
-          - name: admin, plugins and create-tenoncms
-            run: pnpm --workspace-concurrency=1 --filter @tenoncms/plugins --filter @tenoncms/admin --filter create-tenoncms test
+          - name: admin, ui, plugins and create-tenoncms
+            run: pnpm --workspace-concurrency=1 --filter @tenoncms/admin-ui --filter @tenoncms/plugins --filter @tenoncms/admin --filter create-tenoncms test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

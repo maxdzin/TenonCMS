@@ -7,22 +7,20 @@ import { active, focusKey, structureKey } from "@/modules/documents/fields";
 import { blockOf, itemTitle, type Item, nestedLists } from "@/modules/documents/items";
 import { injectItemTree, useItemNames } from "@/modules/documents/composables/useItemTree";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
+  Button,
   Collapsible,
-  CollapsibleContent,
+  CollapsiblePanel,
   CollapsibleTrigger,
-} from "@/shared/components/ui/collapsible";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 import FieldInput from "../FieldInput.vue";
 import FieldLayout from "./FieldLayout.vue";
 import ItemOutlineDialog from "./ItemOutlineDialog.vue";
@@ -96,7 +94,7 @@ const targets = computed(() =>
       >
         <Icon
           name="chevron-right"
-          class="text-muted-foreground transition-transform group-data-[state=open]/trigger:rotate-90"
+          class="text-muted-foreground transition-transform group-data-open/trigger:rotate-90"
         />
         <Icon v-if="block?.icon" :name="block!.icon!" />
         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -130,57 +128,55 @@ const targets = computed(() =>
         :path="path"
         :label="title || label"
       />
-      <DropdownMenu>
-        <DropdownMenuTrigger as-child>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            :aria-label="t('items.actions', { name: label })"
-            :disabled="field.readOnly"
-          >
-            <Icon name="ellipsis" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem :disabled="first" @select="emit('move', -1)">
+      <Menu>
+        <MenuTrigger
+          class="tn-button"
+          data-variant="ghost"
+          data-size="icon-sm"
+          :aria-label="t('items.actions', { name: label })"
+          :disabled="field.readOnly"
+        >
+          <Icon name="ellipsis" />
+        </MenuTrigger>
+        <MenuContent align="end">
+          <MenuItem :disabled="first" @select="emit('move', -1)">
             <Icon name="arrow-up" />{{ t("common.moveUp") }}
-          </DropdownMenuItem>
-          <DropdownMenuItem :disabled="last" @select="emit('move', 1)">
+          </MenuItem>
+          <MenuItem :disabled="last" @select="emit('move', 1)">
             <Icon name="arrow-down" />{{ t("common.moveDown") }}
-          </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
+          </MenuItem>
+          <MenuSub>
+            <MenuSubTrigger>
               <Icon name="corner-down-right" />{{ t("items.moveTo") }}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent class="max-h-80 overflow-y-auto">
-              <DropdownMenuItem
+            </MenuSubTrigger>
+            <MenuSubContent class="max-h-80 overflow-y-auto">
+              <MenuItem
                 v-for="target in targets"
                 :key="target.path"
                 :style="{ paddingLeft: `${0.5 + target.depth * 0.75}rem` }"
                 @select="tree.moveTo(path, target.path, target.index)"
               >
                 <span class="truncate">{{ targetName(target) }}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem v-if="!targets.length" disabled>
+              </MenuItem>
+              <MenuItem v-if="!targets.length" disabled>
                 {{ t("items.noTargets") }}
-              </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuItem :disabled="full" @select="emit('duplicate')">
+              </MenuItem>
+            </MenuSubContent>
+          </MenuSub>
+          <MenuItem :disabled="full" @select="emit('duplicate')">
             <Icon name="copy" />{{ t("items.duplicate") }}
-          </DropdownMenuItem>
-          <DropdownMenuItem @select="tree.open.clear()">
+          </MenuItem>
+          <MenuItem @select="tree.open.clear()">
             <Icon name="chevrons-down-up" />{{ t("items.collapseAll") }}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" @select="emit('remove')">
+          </MenuItem>
+          <MenuSeparator />
+          <MenuItem destructive @select="emit('remove')">
             <Icon name="trash" />{{ t("common.remove") }}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
     </div>
-    <CollapsibleContent class="border-border border-t px-5 py-6">
+    <CollapsiblePanel class="border-border border-t px-5 py-6">
       <p v-if="!fields" class="text-muted-foreground text-sm">
         {{ t("items.unknownBlock", { type: item.blockType }) }}
       </p>
@@ -205,6 +201,6 @@ const targets = computed(() =>
           />
         </template>
       </FieldLayout>
-    </CollapsibleContent>
+    </CollapsiblePanel>
   </Collapsible>
 </template>

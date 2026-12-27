@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Text } from "../../../../../../core/src/admin/index.d.ts";
 import { text } from "@/shared/i18n";
-import { Separator } from "@/shared/components/ui/separator";
+import { Separator } from "tenoncms/admin/ui/vue";
 
 // The `separator` option of a field: `true` draws the line, a text adds a heading below it.
 defineProps<{ separator: true | Text }>();

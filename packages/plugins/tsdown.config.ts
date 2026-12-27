@@ -16,7 +16,8 @@ const raw = {
 };
 
 // Bundled into the admin chunks, so hosts install neither Vue nor React.
-const bundled = /^(vue|react|react-dom|scheduler)(\/|$)|^@vue\/|^tenoncms\/admin\/(vue|react)$/;
+const bundled =
+  /^(vue|react|react-dom|scheduler)(\/|$)|^@vue\/|^tenoncms\/admin\/(ui\/)?(vue|react)$/;
 
 // The plugins ship inside `tenoncms` as `tenoncms/plugins/<name>`, so core MUST build first.
 export default defineConfig({

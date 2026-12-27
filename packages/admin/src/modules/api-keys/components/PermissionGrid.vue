@@ -3,8 +3,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { ApiKeyOp, ApiKeyPermissions } from "../../../../../core/src/client";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Button, Checkbox, CheckboxIndicator } from "tenoncms/admin/ui/vue";
 import { API_KEY_OPS, type GridGroup, type GridRow } from "../api-keys";
 
 // A row per target, a column per operation, rows under collapsible groups that start closed. Without `readonly`, the
@@ -61,10 +60,11 @@ function toggle(title: string) {
           <td v-for="op in API_KEY_OPS" :key="op" class="px-2 py-3 text-center">
             <Checkbox
               class="mx-auto"
-              :model-value="state(takes(allRows, op), op)"
+              :checked="state(takes(allRows, op), op)"
               :aria-label="`${t('apiKeys.all')}: ${t(`apiKeys.ops.${op}`)}`"
-              @update:model-value="(on) => set(takes(allRows, op), op, on === true)"
-            />
+              @update:checked="(on) => set(takes(allRows, op), op, on === true)"
+              ><CheckboxIndicator
+            /></Checkbox>
           </td>
         </tr>
       </thead>
@@ -91,11 +91,12 @@ function toggle(title: string) {
             <Checkbox
               v-if="takes(group.rows, op).length"
               class="mx-auto"
-              :model-value="state(takes(group.rows, op), op)"
+              :checked="state(takes(group.rows, op), op)"
               :disabled="readonly"
               :aria-label="`${group.title}: ${t(`apiKeys.ops.${op}`)}`"
-              @update:model-value="(on) => set(takes(group.rows, op), op, on === true)"
-            />
+              @update:checked="(on) => set(takes(group.rows, op), op, on === true)"
+              ><CheckboxIndicator
+            /></Checkbox>
           </td>
         </tr>
         <tr
@@ -114,11 +115,12 @@ function toggle(title: string) {
             <Checkbox
               v-if="row.ops.includes(op)"
               class="mx-auto"
-              :model-value="has(row.target, op)"
+              :checked="has(row.target, op)"
               :disabled="readonly"
               :aria-label="`${row.label}: ${t(`apiKeys.ops.${op}`)}`"
-              @update:model-value="(on) => set([row.target], op, on === true)"
-            />
+              @update:checked="(on) => set([row.target], op, on === true)"
+              ><CheckboxIndicator
+            /></Checkbox>
           </td>
         </tr>
       </tbody>

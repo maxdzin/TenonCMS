@@ -9,7 +9,6 @@ import { useRefs } from "@/modules/documents/composables/useRefs";
 import DocPane from "@/modules/documents/components/DocPane.vue";
 import GlobalEdit from "@/modules/documents/views/GlobalEdit.vue";
 import { Icon, useLocale } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
 import WithTooltip from "@/shared/components/WithTooltip.vue";
 import { resolveDraft } from "@/modules/preview/draft-documents";
 import { createRichtextRenderer } from "@/modules/preview/render-richtext";
@@ -278,10 +277,17 @@ function close() {
       @deleted="router.push('/presentation')"
     >
       <template #actions>
-        <WithTooltip :label="t('preview.documents')">
-          <Button as-child variant="ghost" size="icon-sm" :aria-label="t('preview.documents')">
-            <RouterLink to="/presentation"><Icon name="list" /></RouterLink>
-          </Button>
+        <WithTooltip :label="t('preview.documents')" v-slot="{ props: tip }">
+          <RouterLink
+            v-bind="tip"
+            class="tn-button"
+            data-variant="ghost"
+            data-size="icon-sm"
+            :aria-label="t('preview.documents')"
+            to="/presentation"
+          >
+            <Icon name="list" />
+          </RouterLink>
         </WithTooltip>
       </template>
     </DocPane>
@@ -312,10 +318,17 @@ function close() {
     @saved="saved(name, '', true)"
   >
     <template #actions>
-      <WithTooltip :label="t('preview.documents')">
-        <Button as-child variant="ghost" size="icon-sm" :aria-label="t('preview.documents')">
-          <RouterLink to="/presentation"><Icon name="list" /></RouterLink>
-        </Button>
+      <WithTooltip :label="t('preview.documents')" v-slot="{ props: tip }">
+        <RouterLink
+          v-bind="tip"
+          class="tn-button"
+          data-variant="ghost"
+          data-size="icon-sm"
+          :aria-label="t('preview.documents')"
+          to="/presentation"
+        >
+          <Icon name="list" />
+        </RouterLink>
       </WithTooltip>
     </template>
   </GlobalEdit>

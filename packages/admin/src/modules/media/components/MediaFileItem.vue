@@ -3,8 +3,7 @@ import { useI18n } from "vue-i18n";
 import type { MediaRead } from "@/shared/api";
 import { fileIcon, fileType, formatSize, mediaDownload } from "../media";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
+import { Button, Checkbox, CheckboxIndicator } from "tenoncms/admin/ui/vue";
 import MediaItemMenu from "./MediaItemMenu.vue";
 import MediaThumb from "./MediaThumb.vue";
 
@@ -32,7 +31,7 @@ const { t, locale } = useI18n();
       type="button"
       variant="ghost"
       :data-selected="selected"
-      class="hover:bg-muted/50 border-border h-auto w-full overflow-hidden rounded-lg text-left font-normal whitespace-normal disabled:opacity-40"
+      class="hover:bg-muted/50 border-border focus-visible:border-ring h-auto w-full overflow-hidden rounded-lg text-left font-normal whitespace-normal disabled:opacity-40"
       :class="
         list
           ? ['flex-row items-center gap-3 py-1.5 pl-10', pick ? 'pr-3' : 'pr-12']
@@ -74,13 +73,14 @@ const { t, locale } = useI18n();
       </template>
     </Button>
     <Checkbox
-      :model-value="selected"
+      :checked="selected"
       :disabled="!allowed || disabled"
       :aria-label="t('media.selectFile', { name: doc.filename })"
       class="absolute"
       :class="list ? 'top-1/2 left-3 -translate-y-1/2' : 'top-3.5 right-3 @2xl:top-4'"
       @click="emit('select', $event)"
-    />
+      ><CheckboxIndicator
+    /></Checkbox>
     <div
       v-if="!pick"
       class="absolute"

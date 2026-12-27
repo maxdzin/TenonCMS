@@ -1,0 +1,44 @@
+/* Joins buttons and inputs. A menu inside the group opens in it as a popover, so the rules skip those. */
+@layer components {
+  .tn-button-group {
+    @apply flex w-fit items-stretch;
+    & > :not([popover]):focus-visible {
+      @apply relative z-10;
+    }
+    & > .tn-button {
+      @apply rounded-lg;
+    }
+    & > input {
+      @apply flex-1;
+    }
+    &:has(> .tn-button-group) {
+      @apply gap-2;
+    }
+  }
+  .tn-button-group:not([data-orientation="vertical"]) {
+    & > :not(:first-child, [popover]) {
+      @apply rounded-l-none border-l-0;
+    }
+    & > :has(~ :not([popover])) {
+      @apply rounded-r-none;
+    }
+  }
+  .tn-button-group[data-orientation="vertical"] {
+    @apply flex-col;
+    & > :not(:first-child, [popover]) {
+      @apply rounded-t-none border-t-0;
+    }
+    & > :has(~ :not([popover])) {
+      @apply rounded-b-none;
+    }
+  }
+  .tn-button-group-text {
+    @apply bg-muted flex items-center gap-2 rounded-lg border px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*=size-])]:size-4;
+  }
+  .tn-button-group-separator {
+    @apply bg-input relative w-px shrink-0 self-stretch;
+    [data-orientation="vertical"] > & {
+      @apply h-px w-auto;
+    }
+  }
+}

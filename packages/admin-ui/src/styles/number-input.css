@@ -1,0 +1,13 @@
+/* The input itself looks like every other one, see `input.css`. */
+@layer components {
+  .tn-number-input-group {
+    @apply relative;
+  }
+  .tn-number-input-control {
+    @apply tabular-nums;
+  }
+  .tn-number-input-increment,
+  .tn-number-input-decrement {
+    @apply text-muted-foreground/80 hover:text-foreground flex cursor-pointer items-center justify-center data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  }
+}

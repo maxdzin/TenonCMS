@@ -11,9 +11,13 @@
     "types": ["vite/client"],
     "paths": {
       "tenoncms/richtext": ["../core/src/richtext/index.ts"],
+      "tenoncms/admin/ui/vue": ["../admin-ui/src/vue/index.ts"],
       "@/*": ["./src/*"],
       "tenoncms": ["../core/src/index.ts"]
     }
+  },
+  "vueCompilerOptions": {
+    "checkUnknownComponents": true
   },
   "include": ["src"]
 }

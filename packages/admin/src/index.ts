@@ -8,6 +8,8 @@ import type { AdminDescriptor, TenonContext } from "../../core/src/admin/index.d
 import App from "./App.vue";
 import { tenonKey, optionsKey } from "@/shared/options";
 import { i18n, localeShown } from "./shared/i18n";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import { addAdminPages, createAdminRouter } from "./router";
 import css from "./style.css?inline";
 
@@ -49,6 +51,8 @@ export function mountAdmin(
     base,
     navigate: (path: string) => void router.push(path),
     reload: async () => {},
+    toast,
+    confirm: (question) => confirm(question),
   };
   const app = createApp(App)
     .use(router)

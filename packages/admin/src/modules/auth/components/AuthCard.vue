@@ -8,15 +8,13 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/shared/components/ui/card";
-import { Button } from "@/shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Menu,
+  MenuContent,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 
 defineProps<{
   title: string;
@@ -51,28 +49,31 @@ const { t } = useI18n();
       </CardContent>
     </Card>
     <div class="flex w-full max-w-sm items-center justify-between gap-2">
-      <Button variant="ghost" size="sm" class="text-muted-foreground" as-child>
-        <a href="/"><Icon name="arrow-left" />{{ t("auth.backToSite") }}</a>
-      </Button>
-      <DropdownMenu v-if="locales.length">
-        <DropdownMenuTrigger as-child>
-          <Button
-            variant="ghost"
-            size="sm"
-            class="text-muted-foreground"
-            :aria-label="t('nav.language')"
-          >
-            <Icon name="languages" />{{ adminLocaleNames[locale] }}<Icon name="chevron-down" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuRadioGroup v-model="locale">
-            <DropdownMenuRadioItem v-for="code in locales" :key="code" :value="code">
+      <a
+        data-variant="ghost"
+        data-size="sm"
+        class="tn-button text-muted-foreground hover:text-foreground"
+        href="/"
+        ><Icon name="arrow-left" />{{ t("auth.backToSite") }}</a
+      >
+      <Menu v-if="locales.length">
+        <MenuTrigger
+          data-variant="ghost"
+          data-size="sm"
+          class="tn-button text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
+          :aria-label="t('nav.language')"
+        >
+          <Icon name="languages" />{{ adminLocaleNames[locale] }}<Icon name="chevron-down" />
+        </MenuTrigger>
+        <MenuContent align="end">
+          <MenuRadioGroup v-model:value="locale">
+            <MenuRadioItem close-on-select v-for="code in locales" :key="code" :value="code">
               {{ adminLocaleNames[code] }}
-            </DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+              <MenuItemIndicator />
+            </MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>
     </div>
   </main>
 </template>

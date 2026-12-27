@@ -8,24 +8,20 @@ import { useI18n } from "vue-i18n";
 import { schema, client } from "@/shared/api";
 import { text } from "@/shared/i18n";
 import { registryKey } from "@/shared/options";
-import { Button } from "@/shared/components/ui/button";
+import {
+  Button,
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuItemIndicator,
+  MenuSeparator,
+  MenuTrigger,
+  Modal,
+} from "tenoncms/admin/ui/vue";
 import Icon from "@/shared/components/Icon.vue";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "@/shared/components/ui/dropdown-menu";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/shared/components/ui/dialog";
 import PaneExpandButton from "@/shared/components/pane/PaneExpandButton.vue";
 import MediaField from "@/modules/media/components/MediaField.vue";
 import FieldFrame from "./FieldFrame.vue";
@@ -329,6 +325,8 @@ function applyLink(attrs: Record<string, any>, label: string) {
 }
 
 // Images
+// Out of the document form: a press of Enter in the dialog would submit it.
+const { body } = document;
 const imageOpen = ref(false);
 const imageId = ref<string | null>(null);
 
@@ -375,7 +373,7 @@ function table(action: (typeof tableActions)[number]) {
 }
 </script>
 <template>
-  <FieldFrame v-bind="props" v-slot="{ id, invalid, required }">
+  <FieldFrame v-bind="props" group v-slot="{ id, invalid, required }">
     <component :is="'style'" v-if="previewCss">{{ previewCss }}</component>
     <div
       :data-richtext="scope"
@@ -409,45 +407,52 @@ function table(action: (typeof tableActions)[number]) {
                 {{ t("richtext.heading") }} {{ level }}
               </option>
             </select>
-            <DropdownMenu v-if="field.classes?.length">
-              <DropdownMenuTrigger as-child>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="t('richtext.classes')"
-                  :title="t('richtext.classes')"
-                  :aria-pressed="!!(blockClass || textClass)"
-                  :class="(blockClass || textClass) && 'bg-accent'"
-                  ><Icon name="palette"
-                /></Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" class="min-w-48">
-                <template v-if="blockClasses.length">
-                  <DropdownMenuLabel>{{ t("richtext.blockClass") }}</DropdownMenuLabel>
-                  <DropdownMenuCheckboxItem
+            <Menu v-if="field.classes?.length">
+              <MenuTrigger
+                class="tn-button"
+                data-variant="ghost"
+                data-size="icon-sm"
+                :aria-label="t('richtext.classes')"
+                :title="t('richtext.classes')"
+                :aria-pressed="!!(blockClass || textClass)"
+                :class="
+                  (blockClass || textClass) &&
+                  'bg-accent dark:hover:bg-muted/50 dark:not-hover:aria-expanded:bg-muted'
+                "
+                ><Icon name="palette"
+              /></MenuTrigger>
+              <MenuContent align="start" class="min-w-48">
+                <MenuGroup v-if="blockClasses.length">
+                  <MenuGroupLabel>{{ t("richtext.blockClass") }}</MenuGroupLabel>
+                  <MenuCheckboxItem
+                    close-on-select
                     v-for="c in blockClasses"
                     :key="c.name"
-                    :model-value="blockClass === c.name"
-                    @select="toggleBlockClass(c.name)"
+                    :value="c.name"
+                    :checked="blockClass === c.name"
+                    @checked-change="toggleBlockClass(c.name)"
                   >
                     <span :style="c.preview">{{ text(c.label) ?? c.name }}</span>
-                  </DropdownMenuCheckboxItem>
-                </template>
-                <DropdownMenuSeparator v-if="blockClasses.length && textClasses.length" />
-                <template v-if="textClasses.length">
-                  <DropdownMenuLabel>{{ t("richtext.textClass") }}</DropdownMenuLabel>
-                  <DropdownMenuCheckboxItem
+                    <MenuItemIndicator />
+                  </MenuCheckboxItem>
+                </MenuGroup>
+                <MenuSeparator v-if="blockClasses.length && textClasses.length" />
+                <MenuGroup v-if="textClasses.length">
+                  <MenuGroupLabel>{{ t("richtext.textClass") }}</MenuGroupLabel>
+                  <MenuCheckboxItem
+                    close-on-select
                     v-for="c in textClasses"
                     :key="c.name"
-                    :model-value="textClass === c.name"
-                    @select="toggleTextClass(c.name)"
+                    :value="c.name"
+                    :checked="textClass === c.name"
+                    @checked-change="toggleTextClass(c.name)"
                   >
                     <span :style="c.preview">{{ text(c.label) ?? c.name }}</span>
-                  </DropdownMenuCheckboxItem>
-                </template>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    <MenuItemIndicator />
+                  </MenuCheckboxItem>
+                </MenuGroup>
+              </MenuContent>
+            </Menu>
             <Button
               v-for="control in toolbar"
               :key="control.feature"
@@ -457,7 +462,7 @@ function table(action: (typeof tableActions)[number]) {
               :title="t(`richtext.${control.feature}`)"
               :aria-label="t(`richtext.${control.feature}`)"
               :aria-pressed="control.active?.(editor)"
-              :class="control.active?.(editor) && 'bg-accent'"
+              :class="control.active?.(editor) && 'bg-accent dark:hover:bg-muted/50'"
               @click="control.run(editor)"
               ><Icon :name="control.icon"
             /></Button>
@@ -515,17 +520,16 @@ function table(action: (typeof tableActions)[number]) {
               "
               ><Icon name="image"
             /></Button>
-            <DropdownMenu v-if="on('table')"
-              ><DropdownMenuTrigger as-child
-                ><Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  :aria-label="t('richtext.table')"
-                  :title="t('richtext.table')"
-                  ><Icon name="table" /></Button></DropdownMenuTrigger
-              ><DropdownMenuContent
-                ><DropdownMenuItem
+            <Menu v-if="on('table')"
+              ><MenuTrigger
+                class="tn-button"
+                data-variant="ghost"
+                data-size="icon-sm"
+                :aria-label="t('richtext.table')"
+                :title="t('richtext.table')"
+                ><Icon name="table" /></MenuTrigger
+              ><MenuContent
+                ><MenuItem
                   @select="
                     editor
                       .chain()
@@ -533,15 +537,15 @@ function table(action: (typeof tableActions)[number]) {
                       .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
                       .run()
                   "
-                  >{{ t("richtext.insertTable") }}</DropdownMenuItem
-                ><DropdownMenuItem
+                  >{{ t("richtext.insertTable") }}</MenuItem
+                ><MenuItem
                   v-for="action in tableActions"
                   :key="action"
                   :disabled="!editor.isActive('table')"
                   @select="table(action)"
-                  >{{ t(`richtext.${action}`) }}</DropdownMenuItem
-                ></DropdownMenuContent
-              ></DropdownMenu
+                  >{{ t(`richtext.${action}`) }}</MenuItem
+                ></MenuContent
+              ></Menu
             >
             <Button
               v-for="({ feature, control }, index) in pluginControls"
@@ -630,19 +634,21 @@ function table(action: (typeof tableActions)[number]) {
     />
 
     <!-- Custom Media Dialog -->
-    <Dialog v-model:open="imageOpen"
-      ><DialogContent
-        ><DialogHeader><DialogTitle>{{ t("richtext.image") }}</DialogTitle></DialogHeader
-        ><MediaField v-model="imageId" :field="{ type: 'image' }" />
-        <p v-if="operationError" role="alert" class="text-destructive text-sm">
-          {{ operationError }}
-        </p>
-        <DialogFooter
-          ><Button type="button" :disabled="!imageId" @click="insertImage">{{
-            t("media.select")
-          }}</Button></DialogFooter
-        ></DialogContent
-      ></Dialog
+    <Modal
+      v-model:open="imageOpen"
+      :container="body"
+      :title="t('richtext.image')"
+      :close-label="t('common.close')"
     >
+      <MediaField v-model="imageId" :field="{ type: 'image' }" />
+      <p v-if="operationError" role="alert" class="text-destructive text-sm">
+        {{ operationError }}
+      </p>
+      <template #footer>
+        <Button type="button" :disabled="!imageId" @click="insertImage">{{
+          t("media.select")
+        }}</Button>
+      </template>
+    </Modal>
   </FieldFrame>
 </template>

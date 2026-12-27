@@ -10,17 +10,16 @@ import {
 } from "@/modules/documents/composables/useItemTree";
 import { injectLinks } from "@/modules/documents/composables/useLinks";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 
 // The menu of a tree row. "Move to" is the keyboard path for drag and drop.
 const props = defineProps<{
@@ -59,66 +58,60 @@ function remove() {
 </script>
 
 <template>
-  <DropdownMenu>
-    <DropdownMenuTrigger as-child>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        :aria-label="t('items.actions', { name: label })"
-        :disabled="field.readOnly"
-      >
-        <Icon name="ellipsis" />
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      <DropdownMenuItem
+  <Menu>
+    <MenuTrigger
+      class="tn-button"
+      data-variant="ghost"
+      data-size="icon-sm"
+      :aria-label="t('items.actions', { name: label })"
+      :disabled="field.readOnly"
+    >
+      <Icon name="ellipsis" />
+    </MenuTrigger>
+    <MenuContent align="end">
+      <MenuItem
         v-if="lists.length === 1"
         :disabled="isFull(lists[0]!) || lists[0]!.field.readOnly"
         @select="addChild(lists[0]!)"
       >
         <Icon name="plus" />{{ t("items.addChild") }}
-      </DropdownMenuItem>
-      <DropdownMenuSub v-else-if="lists.length > 1">
-        <DropdownMenuSubTrigger
-          ><Icon name="plus" />{{ t("items.addChild") }}</DropdownMenuSubTrigger
-        >
-        <DropdownMenuSubContent>
-          <DropdownMenuItem
+      </MenuItem>
+      <MenuSub v-else-if="lists.length > 1">
+        <MenuSubTrigger><Icon name="plus" />{{ t("items.addChild") }}</MenuSubTrigger>
+        <MenuSubContent>
+          <MenuItem
             v-for="list in lists"
             :key="list.path"
             :disabled="isFull(list) || list.field.readOnly"
             @select="addChild(list)"
           >
             {{ listName(list.field, list.key) }}
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-      <DropdownMenuItem :disabled="full" @select="tree.duplicate(path, item, field)">
+          </MenuItem>
+        </MenuSubContent>
+      </MenuSub>
+      <MenuItem :disabled="full" @select="tree.duplicate(path, item, field)">
         <Icon name="copy" />{{ t("items.duplicate") }}
-      </DropdownMenuItem>
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger>
-          <Icon name="corner-down-right" />{{ t("items.moveTo") }}
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent class="max-h-80 overflow-y-auto">
-          <DropdownMenuItem
+      </MenuItem>
+      <MenuSub>
+        <MenuSubTrigger> <Icon name="corner-down-right" />{{ t("items.moveTo") }} </MenuSubTrigger>
+        <MenuSubContent class="max-h-80 overflow-y-auto">
+          <MenuItem
             v-for="target in targets"
             :key="target.path"
             :style="{ paddingLeft: `${0.5 + target.depth * 0.75}rem` }"
             @select="tree.moveTo(path, target.path, target.index)"
           >
             <span class="truncate">{{ targetName(target) }}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem v-if="!targets.length" disabled>
+          </MenuItem>
+          <MenuItem v-if="!targets.length" disabled>
             {{ t("items.noTargets") }}
-          </DropdownMenuItem>
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
-      <DropdownMenuSeparator />
-      <DropdownMenuItem variant="destructive" @select="remove">
+          </MenuItem>
+        </MenuSubContent>
+      </MenuSub>
+      <MenuSeparator />
+      <MenuItem destructive @select="remove">
         <Icon name="trash" />{{ t("common.delete") }}
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+      </MenuItem>
+    </MenuContent>
+  </Menu>
 </template>

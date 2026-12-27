@@ -2,8 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "tenoncms/admin/ui/vue";
 import type { TableColumn } from "@/modules/documents/table/columns";
 import type { TableFilter } from "@/modules/documents/table/filters";
 import TableFilterForm from "./TableFilterForm.vue";
@@ -34,16 +33,14 @@ function add(filter: TableFilter) {
 
 <template>
   <Popover v-model:open="open">
-    <PopoverTrigger as-child>
-      <Button
-        type="button"
-        variant="ghost"
-        :size="compact ? 'icon-xs' : 'sm'"
-        :aria-label="compact ? t('table.filter') : undefined"
-        data-testid="filter-button"
-      >
-        <Icon name="list-filter" /><template v-if="!compact">{{ t("table.filter") }}</template>
-      </Button>
+    <PopoverTrigger
+      class="tn-button"
+      data-variant="ghost"
+      :data-size="compact ? 'icon-xs' : 'sm'"
+      :aria-label="compact ? t('table.filter') : undefined"
+      data-testid="filter-button"
+    >
+      <Icon name="list-filter" /><template v-if="!compact">{{ t("table.filter") }}</template>
     </PopoverTrigger>
     <PopoverContent align="start" class="w-64 gap-1 p-1" data-testid="filter-menu">
       <template v-if="!column">

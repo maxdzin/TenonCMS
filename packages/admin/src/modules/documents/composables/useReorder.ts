@@ -1,7 +1,7 @@
 import { type Ref, ref, watch } from "vue";
-import { toast } from "vue-sonner";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
 import { client } from "@/shared/api";
-import { askConfirm } from "@/shared/composables/useAction";
 import { i18n } from "@/shared/i18n";
 import { moveItem } from "@/modules/documents/items";
 
@@ -59,7 +59,11 @@ export function useReorder(
     const replaces = shown && hasOrder.value;
     if (
       replaces &&
-      !(await askConfirm(t("documents.replaceOrder"), t("documents.replaceOrderText")))
+      !(await confirm({
+        title: t("documents.replaceOrder"),
+        description: t("documents.replaceOrderText"),
+        confirmLabel: t("documents.replaceOrder"),
+      }))
     )
       return false;
 

@@ -1,0 +1,45 @@
+@layer components {
+  .tn-checkbox,
+  .tn-radio {
+    @apply dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 relative flex size-4 shrink-0 items-center justify-center border outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-3 aria-invalid:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  }
+  .tn-checkbox {
+    @apply border-primary/40 rounded-[4px] transition-colors;
+  }
+  .tn-radio {
+    @apply border-input rounded-full;
+  }
+  .tn-checkbox:is([data-checked], [data-indeterminate]),
+  .tn-radio[data-checked] {
+    @apply bg-primary border-primary text-primary-foreground;
+  }
+
+  .tn-checkbox-group {
+    @apply flex w-full flex-col gap-3;
+  }
+  .tn-radio-group {
+    @apply grid w-full gap-2;
+  }
+
+  /* An empty indicator draws the mark. With an icon inside, it shows that. */
+  .tn-checkbox-indicator {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    @apply grid place-content-center text-xs text-current;
+    &[data-indeterminate] {
+      --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+    }
+    &:empty::before {
+      @apply size-[1.2em] bg-current content-[''];
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+  .tn-radio-indicator {
+    @apply flex size-4 items-center justify-center;
+    &:empty::before {
+      @apply bg-foreground size-[1.2em] shrink-0 rounded-full content-[''];
+      box-shadow:
+        inset 0 0 0 0.6px var(--foreground),
+        inset 0 0 0 2px var(--primary-foreground);
+    }
+  }
+}

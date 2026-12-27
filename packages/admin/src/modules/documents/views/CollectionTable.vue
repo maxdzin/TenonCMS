@@ -3,25 +3,25 @@ import { useHead } from "@unhead/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { can, canAll } from "@/shared/access";
 import { client, schema } from "@/shared/api";
 import { text } from "@/shared/i18n";
 import { CONTENT } from "@/shared/options";
 import { Icon, Pane } from "@/shared";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
-import DataTable, { type DataTableColumn } from "@/shared/components/data-table/DataTable.vue";
+import DataTable from "@/shared/components/data-table/DataTable.vue";
 import DataTablePagination from "@/shared/components/data-table/DataTablePagination.vue";
 import { PAGE_SIZES } from "@/shared/components/data-table/data-table";
-import { Button } from "@/shared/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { Input } from "@/shared/components/ui/input";
-import ConfirmDialog from "@/modules/users/components/ConfirmDialog.vue";
+  type DataTableColumn,
+  Button,
+  Input,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 import PublicationStatus from "@/modules/documents/components/PublicationStatus.vue";
 import { useListLocale } from "@/modules/documents/composables/useListLocale";
 import { useHasCustomOrder, useReorder } from "@/modules/documents/composables/useReorder";
@@ -138,7 +138,7 @@ async function duplicate(doc: Doc) {
   }
 }
 
-const { busy, bulk, deleting, confirming, askDelete } = useBulkActions(
+const { busy, bulk, askDelete } = useBulkActions(
   props.name,
   () => active.value,
   async () => {
@@ -190,14 +190,15 @@ async function download(choice: ExportChoice) {
 <template>
   <Pane v-if="collection" :title="label" :min="448" grow :collapsible="false">
     <template #actions>
-      <Button v-if="can(collection, 'create')" as-child size="sm" class="gap-1">
-        <RouterLink
-          :to="{ path: `${CONTENT}/collections/${name}/new`, query: route.query }"
-          data-testid="new-document"
-        >
-          <Icon name="plus" />{{ t("documents.new") }}
-        </RouterLink>
-      </Button>
+      <RouterLink
+        v-if="can(collection, 'create')"
+        data-size="sm"
+        class="tn-button gap-1"
+        :to="{ path: `${CONTENT}/collections/${name}/new`, query: route.query }"
+        data-testid="new-document"
+      >
+        <Icon name="plus" />{{ t("documents.new") }}
+      </RouterLink>
     </template>
 
     <div class="relative flex h-full min-h-0 flex-col">
@@ -244,24 +245,22 @@ async function download(choice: ExportChoice) {
             @update:sort="(sort) => update({ sort })"
             @reset="reset"
           />
-          <DropdownMenu>
-            <DropdownMenuTrigger as-child>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                data-testid="table-options"
-                :aria-label="t('table.options')"
-              >
-                <Icon name="ellipsis" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem data-testid="export-csv" @select="exportOpen = true">
+          <Menu>
+            <MenuTrigger
+              class="tn-button"
+              data-variant="ghost"
+              data-size="icon-sm"
+              data-testid="table-options"
+              :aria-label="t('table.options')"
+            >
+              <Icon name="ellipsis" />
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem data-testid="export-csv" @select="exportOpen = true">
                 <Icon name="download" />{{ t("table.exportCsv") }}…
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
         </div>
       </div>
 
@@ -269,7 +268,7 @@ async function download(choice: ExportChoice) {
 
       <!-- The table's own container scrolls sideways, so the sticky header would stick to it. This area scrolls both
       ways instead. -->
-      <div class="min-h-0 flex-1 overflow-auto [&>[data-slot=table-container]]:overflow-visible">
+      <div class="min-h-0 flex-1 overflow-auto [&>.tn-table-container]:overflow-visible">
         <DataTable
           v-model:selected="selected"
           :sort="state.sort"
@@ -379,14 +378,6 @@ async function download(choice: ExportChoice) {
       :locale="active"
       :status="exportStatus"
       @export="download"
-    />
-    <ConfirmDialog
-      v-model:open="confirming"
-      :title="t('table.deleteTitle', { count: deleting.length }, deleting.length)"
-      :text="t('table.deleteText')"
-      :action="t('common.delete')"
-      destructive
-      @confirm="bulk('delete', deleting)"
     />
   </Pane>
 </template>

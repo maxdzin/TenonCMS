@@ -11,18 +11,21 @@ import Icon from "@/shared/components/Icon.vue";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
 import { localeLabel } from "@/shared/locale";
 import { ago, formatDateTime } from "@/shared/utils";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
 import {
+  Button,
+  Checkbox,
+  CheckboxIndicator,
   Dialog,
+  DialogBackdrop,
+  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Label } from "@/shared/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
+  Label,
+  Radio,
+  RadioGroup,
+  RadioIndicator,
+} from "tenoncms/admin/ui/vue";
 
 // `locales`: the languages of a localized entry. Each selected one gets its own schedule. Without them, there is one.
 // `activeLocale`: the language that is selected when the dialog opens.
@@ -139,13 +142,14 @@ const date = (job: Job) => formatDateTime(job.runAt, locale.value, timeZone.valu
 const style = (job: Job) => actions[scheduledAction(job) ?? "publish"];
 const legend = "text-muted-foreground mb-2 text-xs font-medium tracking-wide uppercase";
 const chip =
-  "border-border hover:bg-muted/50 has-data-[state=checked]:border-primary has-data-[state=checked]:bg-muted/60 cursor-pointer rounded-lg border font-normal transition-colors";
+  "border-border hover:bg-muted/50 has-data-checked:border-primary has-data-checked:bg-muted/60 cursor-pointer rounded-lg border font-normal transition-colors";
 </script>
 
 <template>
   <Dialog v-model:open="open">
+    <DialogBackdrop />
     <DialogContent class="gap-5 sm:max-w-lg">
-      <DialogHeader class="-mx-4 flex-row items-start gap-3 border-b px-4 pt-2 pr-8 pb-4">
+      <div class="tn-dialog-header -mx-4 flex-row items-start gap-3 border-b px-4 pt-2 pr-8 pb-4">
         <span
           class="bg-scheduled/10 text-scheduled flex size-9 shrink-0 items-center justify-center rounded-lg"
         >
@@ -155,7 +159,7 @@ const chip =
           <DialogTitle>{{ t(current ? "schedule.scheduledTitle" : "schedule.title") }}</DialogTitle>
           <DialogDescription>{{ t("schedule.text") }}</DialogDescription>
         </div>
-      </DialogHeader>
+      </div>
 
       <section
         v-if="current"
@@ -192,14 +196,16 @@ const chip =
       <form id="schedule-form" class="flex flex-col gap-5" @submit.prevent="submit">
         <fieldset>
           <legend :class="legend">{{ t("schedule.action") }}</legend>
-          <RadioGroup v-model="action" class="grid gap-2 sm:grid-cols-2">
+          <RadioGroup v-model:value="action" class="grid gap-2 sm:grid-cols-2">
             <Label
               v-for="(option, value) in actions"
               :key="value"
               :for="`schedule-${value}`"
               :class="[chip, 'items-start gap-2.5 p-3']"
             >
-              <RadioGroupItem :id="`schedule-${value}`" :value="value" class="mt-0.5" />
+              <Radio :id="`schedule-${value}`" :value="value" class="mt-0.5"
+                ><RadioIndicator
+              /></Radio>
               <span class="flex flex-col gap-1">
                 <span class="flex items-center gap-1.5 font-medium">
                   <Icon :name="option.icon" :class="option.tone" />
@@ -232,10 +238,11 @@ const chip =
             >
               <Checkbox
                 :id="`schedule-${l}`"
-                :model-value="picked.includes(l) && allowed(l)"
+                :checked="picked.includes(l) && allowed(l)"
                 :disabled="!allowed(l)"
-                @update:model-value="toggle(l, $event)"
-              />
+                @update:checked="toggle(l, $event)"
+                ><CheckboxIndicator
+              /></Checkbox>
               <span class="truncate">{{ localeLabel(l) }}</span>
             </Label>
           </div>
@@ -290,14 +297,20 @@ const chip =
         </p>
       </section>
 
-      <DialogFooter>
+      <div class="tn-dialog-footer">
         <Button type="button" variant="outline" @click="open = false">
           {{ t("common.cancel") }}
         </Button>
         <Button type="submit" form="schedule-form" :disabled="busy || nothing">
           {{ t(updating ? "schedule.update" : "schedule.submit") }}
         </Button>
-      </DialogFooter>
+      </div>
+      <DialogClose
+        class="tn-button tn-dialog-x"
+        data-variant="ghost"
+        data-size="icon-sm"
+        :aria-label="t('common.close')"
+      />
     </DialogContent>
   </Dialog>
 </template>

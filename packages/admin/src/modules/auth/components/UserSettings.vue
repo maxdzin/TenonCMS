@@ -1,23 +1,14 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import { schema } from "@/shared/api";
 import { sessionKey } from "@/shared/options";
 import { adminLocaleNames, useAdminLocale } from "@/shared/i18n";
 import { useTimeZone } from "@/shared/composables/useTimeZone";
 import TimezoneSelect from "@/shared/components/TimezoneSelect.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import {
+  Button,
   Field,
   FieldDescription,
   FieldGroup,
@@ -25,8 +16,14 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
-} from "@/shared/components/ui/field";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+  Input,
+  Modal,
+  NativeSelect,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from "tenoncms/admin/ui/vue";
 import { updateUser } from "../account";
 import { useAuthStatus } from "../composables/useAuthStatus";
 import { passkeysSupported } from "../passkey";
@@ -92,96 +89,93 @@ async function save() {
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="sm:max-w-lg" data-testid="account-settings">
-      <DialogHeader>
-        <DialogTitle>{{ t("account.settings") }}</DialogTitle>
-        <DialogDescription>{{ user?.email }}</DialogDescription>
-      </DialogHeader>
-      <Tabs
-        v-if="status"
-        :default-value="recoveryHint ? 'security' : 'profile'"
-        class="gap-4"
-        data-testid="account-tabs"
-      >
-        <TabsList v-if="security || agents" class="w-full">
-          <TabsTrigger value="profile" class="flex-1">{{ t("account.profile") }}</TabsTrigger>
-          <TabsTrigger
-            v-if="security"
-            value="security"
-            class="flex-1"
-            data-testid="account-security-tab"
-            >{{ t("account.security") }}</TabsTrigger
-          >
-          <TabsTrigger
-            v-if="agents"
-            value="agents"
-            class="flex-1"
-            data-testid="account-agents-tab"
-            >{{ t("account.agents.tab") }}</TabsTrigger
-          >
-        </TabsList>
-        <TabsContent value="profile">
-          <form :aria-busy="busy" @submit.prevent="save">
-            <FieldGroup class="gap-6">
-              <Field>
-                <FieldLabel for="account-name">{{ t("auth.name") }}</FieldLabel>
-                <Input id="account-name" v-model="form.name" autocomplete="name" required />
-              </Field>
-              <Field>
-                <FieldLabel for="account-language">{{ t("account.language") }}</FieldLabel>
-                <NativeSelect id="account-language" v-model="form.language" class="w-full">
-                  <NativeSelectOption v-for="code in locales" :key="code" :value="code">
-                    {{ adminLocaleNames[code] }}
-                  </NativeSelectOption>
-                </NativeSelect>
-              </Field>
-              <Field>
-                <FieldLabel for="account-timezone">{{ t("account.timezone") }}</FieldLabel>
-                <TimezoneSelect id="account-timezone" v-model="form.timezone" />
-                <FieldDescription>{{ t("account.timezoneHint") }}</FieldDescription>
-              </Field>
-              <p v-if="error" role="alert" class="text-destructive text-sm">{{ error }}</p>
-              <Button type="submit" class="justify-self-start" size="lg" :disabled="busy">
-                {{ t("account.save") }}
-              </Button>
-            </FieldGroup>
-          </form>
-        </TabsContent>
-        <TabsContent value="security">
+  <Modal
+    v-model:open="open"
+    class="sm:max-w-lg"
+    data-testid="account-settings"
+    :title="t('account.settings')"
+    :description="user?.email"
+    :close-label="t('common.close')"
+  >
+    <Tabs
+      v-if="status"
+      :default-value="recoveryHint ? 'security' : 'profile'"
+      class="gap-4"
+      data-testid="account-tabs"
+    >
+      <TabsList v-if="security || agents" class="w-full">
+        <TabsTab value="profile" class="flex-1">{{ t("account.profile") }}</TabsTab>
+        <TabsTab
+          v-if="security"
+          value="security"
+          class="flex-1"
+          data-testid="account-security-tab"
+          >{{ t("account.security") }}</TabsTab
+        >
+        <TabsTab v-if="agents" value="agents" class="flex-1" data-testid="account-agents-tab">{{
+          t("account.agents.tab")
+        }}</TabsTab>
+      </TabsList>
+      <TabsPanel value="profile">
+        <form :aria-busy="busy" @submit.prevent="save">
           <FieldGroup class="gap-6">
-            <p v-if="recoveryHint" role="status" class="bg-muted rounded-lg px-3 py-2 text-sm">
-              {{ recoveryHint }}
-            </p>
-            <FieldSet v-if="password">
-              <FieldLegend>{{ t("auth.password") }}</FieldLegend>
-              <PasswordForm />
-            </FieldSet>
-            <template v-if="passkeys">
-              <FieldSeparator v-if="password" />
-              <FieldSet>
-                <FieldLegend>{{ t("auth.passkeys") }}</FieldLegend>
-                <FieldDescription>{{ t("auth.passkeysDescription") }}</FieldDescription>
-                <PasskeyList />
-              </FieldSet>
-            </template>
+            <Field>
+              <FieldLabel for="account-name">{{ t("auth.name") }}</FieldLabel>
+              <Input id="account-name" v-model="form.name" autocomplete="name" required />
+            </Field>
+            <Field>
+              <FieldLabel for="account-language">{{ t("account.language") }}</FieldLabel>
+              <NativeSelect id="account-language" v-model="form.language" class="w-full">
+                <option v-for="code in locales" :key="code" :value="code">
+                  {{ adminLocaleNames[code] }}
+                </option>
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel for="account-timezone">{{ t("account.timezone") }}</FieldLabel>
+              <TimezoneSelect id="account-timezone" v-model="form.timezone" />
+              <FieldDescription>{{ t("account.timezoneHint") }}</FieldDescription>
+            </Field>
+            <p v-if="error" role="alert" class="text-destructive text-sm">{{ error }}</p>
+            <Button type="submit" class="justify-self-start" size="lg" :disabled="busy">
+              {{ t("account.save") }}
+            </Button>
           </FieldGroup>
-        </TabsContent>
-        <TabsContent v-if="agents" value="agents">
-          <FieldGroup>
+        </form>
+      </TabsPanel>
+      <TabsPanel value="security">
+        <FieldGroup class="gap-6">
+          <p v-if="recoveryHint" role="status" class="bg-muted rounded-lg px-3 py-2 text-sm">
+            {{ recoveryHint }}
+          </p>
+          <FieldSet v-if="password">
+            <FieldLegend>{{ t("auth.password") }}</FieldLegend>
+            <PasswordForm />
+          </FieldSet>
+          <template v-if="passkeys">
+            <FieldSeparator v-if="password" />
             <FieldSet>
-              <FieldLegend>{{ t("account.connectedAgents.title") }}</FieldLegend>
-              <FieldDescription>{{ t("account.connectedAgents.description") }}</FieldDescription>
-              <ConnectedAgentList />
+              <FieldLegend>{{ t("auth.passkeys") }}</FieldLegend>
+              <FieldDescription>{{ t("auth.passkeysDescription") }}</FieldDescription>
+              <PasskeyList />
             </FieldSet>
-            <FieldSet>
-              <FieldLegend>{{ t("account.agents.title") }}</FieldLegend>
-              <FieldDescription>{{ t("account.agents.description") }}</FieldDescription>
-              <AgentTokenList />
-            </FieldSet>
-          </FieldGroup>
-        </TabsContent>
-      </Tabs>
-    </DialogContent>
-  </Dialog>
+          </template>
+        </FieldGroup>
+      </TabsPanel>
+      <TabsPanel v-if="agents" value="agents">
+        <FieldGroup>
+          <FieldSet>
+            <FieldLegend>{{ t("account.connectedAgents.title") }}</FieldLegend>
+            <FieldDescription>{{ t("account.connectedAgents.description") }}</FieldDescription>
+            <ConnectedAgentList />
+          </FieldSet>
+          <FieldSet>
+            <FieldLegend>{{ t("account.agents.title") }}</FieldLegend>
+            <FieldDescription>{{ t("account.agents.description") }}</FieldDescription>
+            <AgentTokenList />
+          </FieldSet>
+        </FieldGroup>
+      </TabsPanel>
+    </Tabs>
+  </Modal>
 </template>

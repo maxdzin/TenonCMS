@@ -6,14 +6,14 @@ import { useLocale } from "@/shared/composables/useLocale";
 import type { localeStatus } from "@/modules/documents/locale-status";
 import { localeLabel } from "@/shared/locale";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
+  Menu,
+  MenuContent,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{
   doc: Record<string, unknown>;
@@ -43,26 +43,24 @@ const labels = {
     <span v-if="languages?.active === 'missing'" class="text-muted-foreground">
       {{ t("common.notTranslated") }}
     </span>
-    <DropdownMenu v-if="languages">
-      <DropdownMenuTrigger as-child>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          class="ml-auto min-w-0 shrink gap-1.5 sm:pr-1.5"
-          :aria-label="`${t('documents.languages')}: ${localeLabel(locale ?? '')}`"
+    <Menu v-if="languages">
+      <MenuTrigger
+        data-variant="ghost"
+        data-size="sm"
+        class="tn-button ml-auto min-w-0 shrink gap-1.5 sm:pr-1.5"
+        :aria-label="`${t('documents.languages')}: ${localeLabel(locale ?? '')}`"
+      >
+        <Icon name="languages" class="text-muted-foreground" />
+        <span class="truncate max-sm:hidden">{{ localeLabel(locale ?? "") }}</span>
+        <Icon name="chevron-down" class="text-muted-foreground size-3.5 max-sm:hidden" />
+      </MenuTrigger>
+      <MenuContent align="end" class="min-w-48">
+        <MenuRadioGroup
+          :value="locale"
+          @value-change="(value) => typeof value === 'string' && select(value)"
         >
-          <Icon name="languages" class="text-muted-foreground" />
-          <span class="truncate max-sm:hidden">{{ localeLabel(locale ?? "") }}</span>
-          <Icon name="chevron-down" class="text-muted-foreground size-3.5 max-sm:hidden" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="min-w-48">
-        <DropdownMenuRadioGroup
-          :model-value="locale"
-          @update:model-value="(value) => typeof value === 'string' && select(value)"
-        >
-          <DropdownMenuRadioItem
+          <MenuRadioItem
+            close-on-select
             v-for="s in languages.states"
             :key="s.locale"
             :value="s.locale"
@@ -72,9 +70,10 @@ const labels = {
               <span :class="dot" :title="t(labels[s.state])" :data-state="s.state" />
               <span class="flex-1">{{ localeLabel(s.locale) }}</span>
             </div>
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            <MenuItemIndicator />
+          </MenuRadioItem>
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
   </div>
 </template>

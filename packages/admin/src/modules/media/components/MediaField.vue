@@ -7,7 +7,7 @@ import { moveItem } from "@/modules/documents/items";
 import { uploadFiles } from "../uploads";
 import MediaPicker from "./MediaPicker.vue";
 import MediaThumb from "./MediaThumb.vue";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import Icon from "@/shared/components/Icon.vue";
 
 type MediaField = Extract<Field, { type: "image" | "file" }>;

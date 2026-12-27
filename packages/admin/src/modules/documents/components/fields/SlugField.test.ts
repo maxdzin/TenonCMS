@@ -4,7 +4,6 @@ import { createApp, h, nextTick, reactive, ref, type App } from "vue";
 import { i18n } from "@/shared/i18n";
 import { client, schema } from "@/shared/api";
 import { useLocale } from "@/shared/composables/useLocale";
-import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import { ownerKey } from "@/modules/documents/fields";
 import SlugField from "./SlugField.vue";
 
@@ -53,16 +52,14 @@ async function render(parent = true, id?: string, localized?: Localized) {
   };
   app = createApp({
     render: () =>
-      h(TooltipProvider, null, () =>
-        h(SlugField, {
-          name: "slug",
-          field: { type: "slug", ...(parent && { parent: "parent", path: "path" }) } as never,
-          root: {},
-          siblings: { fields: fields as never, data },
-          modelValue: slug.value,
-          "onUpdate:modelValue": (next) => (slug.value = next),
-        }),
-      ),
+      h(SlugField, {
+        name: "slug",
+        field: { type: "slug", ...(parent && { parent: "parent", path: "path" }) } as never,
+        root: {},
+        siblings: { fields: fields as never, data },
+        modelValue: slug.value,
+        "onUpdate:modelValue": (next) => (slug.value = next),
+      }),
   }).use(i18n);
   app.provide(ownerKey, ref({ collection: "pages", ...(id && { id }) }));
   app.mount(root);

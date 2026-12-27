@@ -1,0 +1,20 @@
+@layer components {
+  .tn-popover-content {
+    @apply ring-foreground/10 bg-popover text-popover-foreground m-0 w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-2.5 rounded-lg border-0 p-2.5 text-sm shadow-md ring-1 outline-hidden;
+  }
+  .tn-popover-content:is([data-open], [data-ending-style]) {
+    @apply flex;
+  }
+  .tn-popover-content:has(> .tn-popover-arrow) {
+    @apply overflow-visible;
+  }
+  .tn-popover-arrow {
+    @apply bg-popover;
+  }
+  .tn-popover-title {
+    @apply text-sm font-medium;
+  }
+  .tn-popover-description {
+    @apply text-muted-foreground;
+  }
+}

@@ -32,9 +32,14 @@ it("picks a zone by search and returns to the device's", async () => {
   const input = document.querySelector<HTMLInputElement>("[data-testid=timezone-search]")!;
   input.value = "Europe/Berlin";
   input.dispatchEvent(new Event("input", { bubbles: true }));
-  await nextTick();
-  const options = [...document.querySelectorAll("[data-testid=timezone-option]")];
-  expect(options).toHaveLength(1);
+  // What does not match stays on the page, hidden.
+  await vi.waitFor(() =>
+    expect(
+      [...document.querySelectorAll<HTMLElement>("[data-testid=timezone-option]")].filter(
+        (option) => !option.hidden,
+      ),
+    ).toHaveLength(1),
+  );
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   await vi.waitFor(() => expect(zone.value).toBe("Europe/Berlin"));

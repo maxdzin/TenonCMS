@@ -1,0 +1,136 @@
+/* The columns of the admin: a header, a list or a form that scrolls, and an edge to resize by. */
+@layer components {
+  .tn-pane {
+    @apply border-border bg-background relative flex h-full shrink-0 flex-col border-r;
+  }
+  .tn-pane-collapsed {
+    @apply h-full flex-col justify-start rounded-none py-3;
+    & > span {
+      @apply text-sm font-medium [writing-mode:vertical-rl];
+    }
+  }
+  .tn-pane-header {
+    @apply border-border flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-3;
+  }
+  .tn-pane-title {
+    @apply w-full min-w-0;
+    &:is(h2) {
+      @apply truncate pl-1 text-[0.8rem] font-medium;
+    }
+    & > .tn-button {
+      @apply -ml-2 min-w-0 flex-1 truncate text-left;
+    }
+  }
+  /* Without an icon inside, it draws an arrow. */
+  .tn-pane-back {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+    @apply -ml-1;
+    &:empty::before {
+      @apply size-[1.2em] bg-current content-[''] rtl:-scale-x-100;
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+  .tn-pane-body {
+    @apply min-h-0 flex-1;
+  }
+  /* As tall as the pane at least, so that a view can fill it. */
+  .tn-pane-content {
+    @apply h-full;
+  }
+  .tn-pane[data-expanded] .tn-pane-content {
+    @apply mx-auto max-w-[80vw];
+  }
+  .tn-pane-handle {
+    @apply hover:bg-ring/10 absolute inset-y-0 z-20 w-2 cursor-col-resize touch-none transition-colors;
+    &:where([data-handle="left"]) {
+      @apply -left-1;
+    }
+    &:where([data-handle="right"]) {
+      @apply -right-1;
+    }
+  }
+
+  /* Markup only: put the classes below on any element. */
+  .tn-pane-search {
+    @apply border-border bg-background sticky top-0 z-10 flex h-11 items-center gap-2 border-b pr-2.5 pl-3;
+    & > .tn-input {
+      @apply h-8 flex-1 border-0 bg-transparent px-0 text-sm shadow-none ring-0 dark:bg-transparent;
+    }
+  }
+  .tn-pane-menu {
+    @apply flex flex-col gap-1.5 px-1 py-2 sm:px-2 sm:py-3;
+    &:where([data-layout="compact"]) {
+      @apply sm:px-1 sm:py-2;
+    }
+    &:where([data-layout="detailed"]) {
+      @apply px-1.5 sm:px-2;
+    }
+  }
+  .tn-pane-menu-label {
+    @apply text-muted-foreground px-2 pt-3 pb-1 text-xs font-medium first:pt-2;
+  }
+  .tn-pane-menu-item {
+    @apply flex h-12 w-full items-center gap-2 rounded-sm py-1 pr-2.5 pl-2 text-left text-sm;
+    &:where(:not([data-active]), [data-active="false"]):hover {
+      @apply bg-muted;
+    }
+    &:where([data-active]:not([data-active="false"])) {
+      @apply bg-accent/70 text-accent-foreground;
+    }
+  }
+  .tn-pane-menu-item-icon {
+    @apply flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[0.5rem] border [&_img]:size-full [&_img]:object-cover;
+    .tn-pane-menu-item:where([data-active]:not([data-active="false"])) & {
+      @apply border-muted-foreground/50;
+    }
+  }
+  .tn-pane-menu-item-content {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .tn-pane-menu-item-label {
+    @apply truncate;
+  }
+  .tn-pane-menu-item-subtitle {
+    @apply truncate text-xs opacity-60 empty:hidden;
+  }
+  .tn-pane-menu-item-end {
+    @apply flex shrink-0 [&>svg]:opacity-50;
+  }
+  .tn-pane-menu-skeleton {
+    @apply flex h-12 items-center gap-2 px-2;
+    & > .tn-skeleton {
+      @apply h-8 flex-1 rounded-xs;
+      &:first-child:not(:only-child) {
+        @apply size-8 flex-none;
+      }
+    }
+  }
+  .tn-pane-menu[data-layout="compact"] {
+    & .tn-pane-menu-item {
+      @apply h-8 gap-1.5 pr-2 pl-1.5;
+    }
+    & .tn-pane-menu-item-icon {
+      @apply size-5 border-0;
+    }
+    & .tn-pane-menu-item-subtitle {
+      @apply hidden;
+    }
+    & .tn-pane-menu-skeleton {
+      @apply h-8;
+    }
+  }
+  .tn-pane-menu[data-layout="detailed"] {
+    & .tn-pane-menu-item {
+      @apply h-auto min-h-14 items-start gap-2.5 py-2 pr-3 pl-2;
+    }
+    & .tn-pane-menu-item-icon {
+      @apply size-10;
+    }
+    & .tn-pane-menu-item-subtitle {
+      @apply overflow-visible text-clip whitespace-normal;
+    }
+    & .tn-pane-menu-skeleton {
+      @apply h-14;
+    }
+  }
+}

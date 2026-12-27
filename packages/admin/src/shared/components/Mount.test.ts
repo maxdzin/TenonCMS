@@ -13,7 +13,13 @@ afterEach(() => {
   root?.remove();
 });
 
-const tenon = { base: "/admin", navigate: vi.fn(), reload: async () => {} };
+const tenon = {
+  base: "/admin",
+  navigate: vi.fn(),
+  reload: async () => {},
+  toast: vi.fn() as never,
+  confirm: vi.fn(async () => true),
+};
 
 function loader() {
   return {
@@ -47,6 +53,8 @@ it("mounts at once without a loader, with data undefined and a no-op reload", as
   expect(ctx).toMatchObject({ value: 1 });
   expect(ctx.data).toBeUndefined();
   await expect(ctx.tenon.reload()).resolves.toBeUndefined();
+  expect(ctx.tenon.toast).toBe(tenon.toast);
+  await expect(ctx.tenon.confirm({ title: "Delete?" })).resolves.toBe(true);
   expect(root.querySelector("[role=status]")).toBeNull();
 });
 

@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { type Crumb, useBreadcrumbs } from "@/shared/composables/useBreadcrumbs";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/shared/components/ui/breadcrumb";
-import { type Crumb, useBreadcrumbs } from "@/shared/composables/useBreadcrumbs";
+} from "tenoncms/admin/ui/vue";
 
 const props = defineProps<{ crumbs?: Crumb[] }>();
 const own = useBreadcrumbs();
@@ -22,9 +21,7 @@ const crumbs = computed(() => props.crumbs ?? own.value);
         <BreadcrumbSeparator v-if="i" class="hidden md:block" />
         <BreadcrumbItem :class="{ 'hidden md:block': i < crumbs.length - 1 }">
           <BreadcrumbPage v-if="i === crumbs.length - 1">{{ c.label }}</BreadcrumbPage>
-          <BreadcrumbLink v-else as-child>
-            <RouterLink :to="c.to">{{ c.label }}</RouterLink>
-          </BreadcrumbLink>
+          <RouterLink class="tn-breadcrumb-link" :to="c.to">{{ c.label }}</RouterLink>
         </BreadcrumbItem>
       </template>
     </BreadcrumbList>

@@ -31,7 +31,7 @@ import ScheduleDialog from "@/modules/documents/components/ScheduleDialog.vue";
 import PreviewButtons from "@/modules/preview/components/PreviewButtons.vue";
 import { useSchedules } from "@/modules/documents/composables/useSchedules";
 import { Pane, Icon, useLocale, usePerspective } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 import PaneActionsSeparator from "@/shared/components/pane/PaneActionsSeparator.vue";
 import WithTooltip from "@/shared/components/WithTooltip.vue";
 
@@ -437,7 +437,7 @@ async function remove() {
     />
     <div v-else-if="doc" class="flex min-h-full flex-col">
       <header
-        class="mx-auto w-full max-w-2xl px-6 pt-10 pb-8 group-data-[expanded=true]/pane:max-w-none sm:px-8"
+        class="mx-auto w-full max-w-2xl px-6 pt-10 pb-8 group-data-expanded/pane:max-w-none sm:px-8"
       >
         <p class="text-muted-foreground text-xs">{{ text(collection.label) ?? name }}</p>
         <h1 class="mt-2 text-3xl font-semibold tracking-tight">{{ title() }}</h1>
@@ -483,7 +483,8 @@ async function remove() {
       <DocForm
         :id="formId"
         ref="form"
-        class="flex-1 inert:opacity-60"
+        class="flex-1"
+        :class="readOnly && 'opacity-60'"
         :fields="collection.fields"
         :layout="collection"
         :initial="initial"

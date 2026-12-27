@@ -39,3 +39,9 @@ An instance manages documents, globals and media. The same content can have publ
 **Cron entry**: A cron pattern with the name of a task. It queues a job for the task at each time the pattern names.
 
 **Lease**: The time a claimed job belongs to its runner. When the lease ends, another runner MAY claim the job again.
+
+**UI kit**: The styled components, classes and tokens that the admin and its extensions share, published as `tenoncms/admin/ui/*`. An extension compiles them with its own Vue or React.
+
+**Part**: One element of a UI kit component, like the thumb of a switch.
+
+**Adapter**: The binding of the UI kit to one framework. Every adapter passes the same contract tests.

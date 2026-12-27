@@ -1,0 +1,21 @@
+@layer components {
+  .tn-slider {
+    @apply w-full data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto;
+  }
+  .tn-slider-control {
+    @apply flex h-full w-full touch-none items-center select-none data-[orientation=horizontal]:min-h-3 data-[orientation=vertical]:min-w-3 data-[orientation=vertical]:justify-center;
+  }
+  .tn-slider-track {
+    @apply bg-muted relative grow rounded-full data-[orientation=horizontal]:h-1 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1 data-[orientation=vertical]:grow-0;
+  }
+  .tn-slider-indicator {
+    @apply bg-primary rounded-full select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full;
+  }
+  /* The focus is on the hidden input inside. */
+  .tn-slider-thumb {
+    @apply border-ring ring-ring/50 block size-3 shrink-0 rounded-full border bg-white transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 has-focus-visible:ring-3 data-dragging:ring-3;
+  }
+  .tn-slider-value {
+    @apply text-sm tabular-nums;
+  }
+}

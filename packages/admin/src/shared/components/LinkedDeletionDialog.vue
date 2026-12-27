@@ -5,14 +5,13 @@ import { linkedDeletion } from "@/shared/linked-deletion";
 import { CONTENT } from "@/shared/options";
 import {
   AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
   AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
   AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-} from "./ui/alert-dialog";
-import { Button } from "./ui/button";
+  AlertDialogTitle,
+  Button,
+} from "tenoncms/admin/ui/vue";
 const { t } = useI18n();
 onBeforeUnmount(() => linkedDeletion.value?.finish(false));
 </script>
@@ -25,11 +24,12 @@ onBeforeUnmount(() => linkedDeletion.value?.finish(false));
       }
     "
   >
+    <AlertDialogBackdrop />
     <AlertDialogContent>
-      <AlertDialogHeader>
+      <div class="tn-alert-dialog-header">
         <AlertDialogTitle>{{ t("richtext.deleteTitle") }}</AlertDialogTitle>
         <AlertDialogDescription>{{ t("richtext.deleteWarning") }}</AlertDialogDescription>
-      </AlertDialogHeader>
+      </div>
       <ul class="max-h-60 space-y-2 overflow-y-auto text-sm">
         <li v-for="(reference, index) in linkedDeletion?.references ?? []" :key="index">
           <RouterLink
@@ -49,13 +49,15 @@ onBeforeUnmount(() => linkedDeletion.value?.finish(false));
           >
         </li>
       </ul>
-      <AlertDialogFooter>
-        <AlertDialogCancel>{{ t("common.cancel") }}</AlertDialogCancel>
-        <!-- Not an `AlertDialogAction`: it closes the dialog before its click handler runs, and closing cancels. -->
+      <div class="tn-alert-dialog-footer">
+        <AlertDialogClose class="tn-button" data-variant="outline">{{
+          t("common.cancel")
+        }}</AlertDialogClose>
+        <!-- Not an `AlertDialogClose`: closing cancels. -->
         <Button variant="destructive" @click="linkedDeletion?.finish(true)">{{
           t("richtext.deleteAnyway")
         }}</Button>
-      </AlertDialogFooter>
+      </div>
     </AlertDialogContent>
   </AlertDialog>
 </template>

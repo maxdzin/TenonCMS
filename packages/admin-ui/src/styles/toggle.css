@@ -1,0 +1,41 @@
+@layer components {
+  .tn-toggle {
+    @apply data-pressed:bg-muted dark:data-pressed:bg-secondary data-pressed:text-secondary-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-transparent text-sm whitespace-nowrap transition-all outline-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4;
+    &:not([data-pressed], [data-disabled]):hover {
+      @apply bg-muted text-foreground;
+    }
+  }
+  /* A group sets the look of its toggles. */
+  .tn-toggle:where([data-variant="outline"], [data-variant="outline"] > *) {
+    @apply border-input border;
+  }
+  .tn-toggle:where(
+    :not([data-size], [data-size] > *),
+    [data-size="default"],
+    [data-size="default"] > *
+  ) {
+    @apply h-8 min-w-8 px-2.5;
+  }
+  .tn-toggle:where([data-size="sm"], [data-size="sm"] > *) {
+    @apply h-7 min-w-7 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] [&_svg:not([class*=size-])]:size-3.5;
+  }
+  .tn-toggle:where([data-size="lg"], [data-size="lg"] > *) {
+    @apply h-9 min-w-9 px-2.5;
+  }
+
+  .tn-toggle-group {
+    @apply flex w-fit items-center rounded-lg data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch;
+    &[data-size="sm"] {
+      @apply rounded-[min(var(--radius-md),10px)];
+    }
+    & > .tn-toggle {
+      @apply rounded-none px-2 focus:z-10;
+    }
+    &:not([data-orientation="vertical"]) > .tn-toggle {
+      @apply not-first:border-l-0 first:rounded-l-lg last:rounded-r-lg;
+    }
+    &[data-orientation="vertical"] > .tn-toggle {
+      @apply not-first:border-t-0 first:rounded-t-lg last:rounded-b-lg;
+    }
+  }
+}

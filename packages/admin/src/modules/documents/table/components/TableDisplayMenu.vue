@@ -2,10 +2,14 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
-import { Toggle } from "@/shared/components/ui/toggle";
+import {
+  Button,
+  NativeSelect,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Toggle,
+} from "tenoncms/admin/ui/vue";
 import type { TableColumn } from "@/modules/documents/table/columns";
 
 // `visible`: the keys of the columns on show, in order. `sort`: `key` or `-key`, `undefined` for `defaultSort`.
@@ -42,10 +46,13 @@ const toggle = (k: string, on: boolean) => {
 
 <template>
   <Popover>
-    <PopoverTrigger as-child>
-      <Button type="button" variant="ghost" size="sm" data-testid="display-button">
-        <Icon name="sliders-horizontal" />{{ t("table.display") }}
-      </Button>
+    <PopoverTrigger
+      class="tn-button"
+      data-variant="ghost"
+      data-size="sm"
+      data-testid="display-button"
+    >
+      <Icon name="sliders-horizontal" />{{ t("table.display") }}
     </PopoverTrigger>
     <PopoverContent align="end" class="w-72 gap-3 p-3" data-testid="display-menu">
       <div class="flex flex-col gap-1.5">
@@ -59,9 +66,9 @@ const toggle = (k: string, on: boolean) => {
             data-testid="display-sort"
             @update:model-value="set(String($event), descending)"
           >
-            <NativeSelectOption v-for="s in sorts" :key="s.key" :value="s.key">
+            <option v-for="s in sorts" :key="s.key" :value="s.key">
               {{ s.label }}
-            </NativeSelectOption>
+            </option>
           </NativeSelect>
           <Button
             type="button"
@@ -84,11 +91,11 @@ const toggle = (k: string, on: boolean) => {
             :key="c.key"
             variant="outline"
             size="sm"
-            class="text-muted-foreground data-[state=on]:text-foreground h-6 px-2 text-xs"
+            class="text-muted-foreground data-pressed:text-foreground h-6 px-2 text-xs"
             :data-testid="`display-column-${c.key}`"
-            :model-value="visible.includes(c.key)"
+            :pressed="visible.includes(c.key)"
             :disabled="visible.length === 1 && visible.includes(c.key)"
-            @update:model-value="toggle(c.key, $event)"
+            @update:pressed="toggle(c.key, $event)"
           >
             {{ label(c) }}
           </Toggle>
@@ -99,7 +106,7 @@ const toggle = (k: string, on: boolean) => {
         type="button"
         variant="ghost"
         size="sm"
-        class="text-muted-foreground justify-start"
+        class="text-muted-foreground hover:text-foreground justify-start"
         data-testid="display-reset"
         @click="emit('reset')"
       >

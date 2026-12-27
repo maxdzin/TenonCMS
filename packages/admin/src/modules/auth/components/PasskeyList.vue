@@ -2,16 +2,16 @@
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 import {
+  Button,
+  Input,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemGroup,
   ItemTitle,
-} from "@/shared/components/ui/item";
+} from "tenoncms/admin/ui/vue";
 import { addPasskey, cancelled, listPasskeys, removePasskey, type Passkey } from "../passkey";
 
 const { t, locale } = useI18n();

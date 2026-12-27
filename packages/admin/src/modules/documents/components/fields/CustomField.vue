@@ -6,7 +6,7 @@ import { useExtensionData } from "@/shared/composables/useExtensionData";
 import type { FieldProps } from "./types";
 import FieldFrame from "./FieldFrame.vue";
 import Mount from "@/shared/components/Mount.vue";
-import { Input } from "@/shared/components/ui/input";
+import { Input } from "tenoncms/admin/ui/vue";
 
 const props = defineProps<FieldProps<`custom:${string}`>>();
 const model = defineModel<any>();
@@ -30,13 +30,26 @@ const loader =
 </script>
 
 <template>
-  <FieldFrame v-bind="props" :unlabeled="!!custom" v-slot="{ id, attrs, invalid }">
+  <FieldFrame
+    v-bind="props"
+    :group="!!custom"
+    :unlabeled="!!custom"
+    v-slot="{ id, attrs, invalid }"
+  >
     <Mount
       v-if="custom"
       :mount="custom.mount"
       :ctx="{ name, field, value: model, onChange: (v: any) => (model = v) }"
       :loader="loader"
     />
-    <Input v-else :id="id" v-model="model" type="text" v-bind="attrs" :aria-invalid="invalid" />
+    <Input
+      v-else
+      :id="id"
+      :model-value="model ?? ''"
+      type="text"
+      v-bind="attrs"
+      :aria-invalid="invalid"
+      @update:model-value="model = $event"
+    />
   </FieldFrame>
 </template>

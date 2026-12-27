@@ -2,13 +2,8 @@
 import { computed, ref, useId } from "vue";
 import { useI18n } from "vue-i18n";
 import Icon from "@/shared/components/Icon.vue";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/shared/components/ui/input-group";
 import { passwordChecks, passwordStrength, randomPassword } from "../password";
+import { Button, Input, InputGroup, InputGroupAddon } from "tenoncms/admin/ui/vue";
 
 defineOptions({ inheritAttrs: false });
 const { variant = "default", generate = false } = defineProps<{
@@ -31,14 +26,15 @@ const level = computed(() =>
 
 <template>
   <InputGroup>
-    <InputGroupInput
+    <Input
       v-model="model"
       v-bind="$attrs"
       :type="visible ? 'text' : 'password'"
       :aria-describedby="variant === 'register' && model ? hints : undefined"
     />
     <InputGroupAddon align="inline-end" class="border-l-0 bg-transparent">
-      <InputGroupButton
+      <Button
+        variant="ghost"
         v-if="generate"
         size="icon-xs"
         :aria-label="t('auth.generatePassword')"
@@ -48,15 +44,16 @@ const level = computed(() =>
         "
       >
         <Icon name="dices" />
-      </InputGroupButton>
-      <InputGroupButton
+      </Button>
+      <Button
+        variant="ghost"
         size="icon-xs"
         :aria-label="t(visible ? 'auth.hidePassword' : 'auth.showPassword')"
         :aria-pressed="visible"
         @click="visible = !visible"
       >
         <Icon :key="visible + '-input'" :name="visible ? 'eye-off' : 'eye'" />
-      </InputGroupButton>
+      </Button>
     </InputGroupAddon>
   </InputGroup>
   <Transition

@@ -3,7 +3,7 @@ import { useHead } from "@unhead/vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { Icon, Pane } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
+import { Button } from "tenoncms/admin/ui/vue";
 
 const props = withDefaults(
   defineProps<{ title: string; kind: string; subtitle?: string; back?: string; wide?: boolean }>(),

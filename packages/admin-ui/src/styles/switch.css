@@ -1,0 +1,24 @@
+@layer components {
+  .tn-switch {
+    @apply bg-input dark:bg-input/80 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:ring-3 aria-invalid:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50;
+  }
+  .tn-switch[data-checked] {
+    @apply bg-primary;
+  }
+  .tn-switch:where(:not([data-size]), [data-size="default"]) {
+    @apply h-[18.4px] w-8;
+  }
+  .tn-switch:where([data-size="sm"]) {
+    @apply h-3.5 w-6;
+  }
+
+  .tn-switch-thumb {
+    @apply bg-background dark:bg-foreground pointer-events-none block size-4 translate-x-0 rounded-full ring-0 transition-transform;
+  }
+  .tn-switch-thumb[data-checked] {
+    @apply dark:bg-primary-foreground translate-x-[calc(100%-2px)];
+  }
+  :where([data-size="sm"]) > .tn-switch-thumb {
+    @apply size-3;
+  }
+}

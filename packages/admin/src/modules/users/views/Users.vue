@@ -3,7 +3,7 @@ import { useHead } from "@unhead/vue";
 import { computed, onMounted, provide, ref, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import { toast } from "vue-sonner";
+import { toast } from "@/shared/toast";
 import type { Invite, InviteResult } from "../../../../../core/src/client";
 import { client } from "@/shared/api";
 import {
@@ -15,7 +15,6 @@ import {
   PaneMenuSkeleton,
   PaneSearch,
 } from "@/shared";
-import { Button } from "@/shared/components/ui/button";
 import LinkDialog from "../components/LinkDialog.vue";
 import UserStatus from "../components/UserStatus.vue";
 import { rows, type AdminUser, type Row } from "../status";
@@ -61,9 +60,15 @@ const to = (row: Row) => (row.kind === "user" ? `/users/${row.id}` : `/users/inv
 <template>
   <Pane :title="t('nav.users')" storage-key="users">
     <template #actions>
-      <Button as-child variant="ghost" size="icon-sm" :aria-label="t('users.new')">
-        <RouterLink to="/users/new"><Icon name="plus" /></RouterLink>
-      </Button>
+      <RouterLink
+        class="tn-button"
+        data-variant="ghost"
+        data-size="icon-sm"
+        :aria-label="t('users.new')"
+        to="/users/new"
+      >
+        <Icon name="plus" />
+      </RouterLink>
     </template>
     <div>
       <PaneSearch v-model="search" />

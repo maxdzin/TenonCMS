@@ -2,13 +2,11 @@
 import { computed, inject, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
-import { toast } from "vue-sonner";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent } from "@/shared/components/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
+import { confirm } from "@/shared/confirm";
+import { toast } from "@/shared/toast";
+import { Button, Card, CardContent, Field, FieldGroup, FieldLabel } from "tenoncms/admin/ui/vue";
 import { schema } from "@/shared/api";
 import { sessionKey } from "@/shared/options";
-import ConfirmDialog from "../components/ConfirmDialog.vue";
 import RoleSelect from "../components/RoleSelect.vue";
 import UserPane from "../components/UserPane.vue";
 import UserStatus from "../components/UserStatus.vue";
@@ -42,15 +40,17 @@ const setRole = (role: string) =>
     t("users.roleChanged", { name: name.value, role: api.roleLabel(role) }),
   );
 
-const confirming = ref<"deactivate" | "remove">();
-const confirmOpen = ref(false);
-function ask(kind: "deactivate" | "remove") {
-  confirming.value = kind;
-  confirmOpen.value = true;
-}
-async function confirm() {
-  const id = row.value!.id;
-  if (confirming.value === "deactivate") return run(() => api.deactivate(id));
+async function ask(kind: "deactivate" | "remove") {
+  const { id } = row.value!;
+  const confirmed = await confirm({
+    title: t(`users.confirm.${kind}.title`, { name: name.value }),
+    description: t(`users.confirm.${kind}.text`, { name: name.value }),
+    confirmLabel: t(`users.${kind}`),
+    destructive: kind === "remove",
+  });
+  if (!confirmed) return;
+
+  if (kind === "deactivate") return run(() => api.deactivate(id));
   await run(() => api.removeUser(id));
   await router.push("/users");
 }
@@ -107,15 +107,6 @@ async function confirm() {
         <Button variant="destructive" @click="ask('remove')">{{ t("users.remove") }}</Button>
       </template>
     </div>
-    <ConfirmDialog
-      v-if="confirming"
-      v-model:open="confirmOpen"
-      :title="t(`users.confirm.${confirming}.title`, { name })"
-      :text="t(`users.confirm.${confirming}.text`, { name })"
-      :action="t(`users.${confirming}`)"
-      :destructive="confirming === 'remove'"
-      @confirm="confirm"
-    />
   </UserPane>
   <p v-else-if="!ctx.loading.value" class="text-muted-foreground flex-1 p-6 text-sm">
     {{ t("users.notFound") }}

@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { toast } from "vue-sonner";
-import { Button } from "@/shared/components/ui/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/shared/components/ui/field";
+import { toast } from "@/shared/toast";
+import { Button, Field, FieldDescription, FieldGroup, FieldLabel } from "tenoncms/admin/ui/vue";
 import { changePassword, hasPassword, setPassword } from "../account";
 import PasswordInput from "./PasswordInput.vue";
 

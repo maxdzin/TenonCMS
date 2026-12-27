@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
+import { Button, Input, Label, Modal } from "tenoncms/admin/ui/vue";
 
 const props = withDefaults(
   defineProps<{ name: string; label: string; error?: string; busy?: boolean }>(),
@@ -39,32 +30,34 @@ function submit() {
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="!busy && (open = $event)">
-    <DialogContent :aria-describedby="undefined" :show-close-button="!busy">
-      <DialogHeader>
-        <DialogTitle>{{ t("media.renameTitle", { name: props.name }) }}</DialogTitle>
-      </DialogHeader>
-      <form :id="id" class="space-y-2" @submit.prevent="submit">
-        <Label :for="`${id}-name`">{{ label }}</Label>
-        <Input
-          :id="`${id}-name`"
-          v-model="name"
-          required
-          :disabled="busy"
-          :aria-invalid="!!error"
-          :aria-describedby="error ? `${id}-error` : undefined"
-          @focus="($event.target as HTMLInputElement).select()"
-        />
-        <p v-if="error" :id="`${id}-error`" class="text-destructive text-sm" role="alert">
-          {{ error }}
-        </p>
-      </form>
-      <DialogFooter>
-        <Button type="button" variant="outline" :disabled="busy" @click="open = false">{{
-          t("common.cancel")
-        }}</Button>
-        <Button type="submit" :form="id" :disabled="!canSubmit">{{ t("media.rename") }}</Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <!-- A rename that runs keeps the dialog open, also for Escape and a press outside. -->
+  <Modal
+    v-model:open="open"
+    :title="t('media.renameTitle', { name: props.name })"
+    :close-label="t('common.close')"
+    :close-button="!busy"
+    :dismissible="!busy"
+  >
+    <form :id="id" class="space-y-2" @submit.prevent="submit">
+      <Label :for="`${id}-name`">{{ label }}</Label>
+      <Input
+        :id="`${id}-name`"
+        v-model="name"
+        required
+        :disabled="busy"
+        :aria-invalid="!!error"
+        :aria-describedby="error ? `${id}-error` : undefined"
+        @focus="($event.target as HTMLInputElement).select()"
+      />
+      <p v-if="error" :id="`${id}-error`" class="text-destructive text-sm" role="alert">
+        {{ error }}
+      </p>
+    </form>
+    <template #footer>
+      <Button variant="outline" :disabled="busy" @click="open = false">{{
+        t("common.cancel")
+      }}</Button>
+      <Button type="submit" :form="id" :disabled="!canSubmit">{{ t("media.rename") }}</Button>
+    </template>
+  </Modal>
 </template>

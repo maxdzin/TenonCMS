@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { can } from "@/shared/access";
+import { confirm } from "@/shared/confirm";
 import { withLinkedDeletion, DeletionCancelled } from "@/shared/linked-deletion";
 import { CONTENT } from "@/shared/options";
 import { useHead } from "@unhead/vue";
@@ -8,11 +9,8 @@ import { useI18n } from "vue-i18n";
 import { client, CmsError, schema, type MediaRead } from "@/shared/api";
 import { fileIcon, formatSize, mediaDownload } from "@/modules/media/media";
 import Icon from "@/shared/components/Icon.vue";
-import { SheetHeader, SheetTitle, SheetFooter } from "@/shared/components/ui/sheet";
-import MediaDeleteDialog from "../components/dialogs/MediaDeleteDialog.vue";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { Button } from "@/shared/components/ui/button";
+import { deleteQuestion } from "../delete-question";
+import { Button, Input, Label, SheetTitle } from "tenoncms/admin/ui/vue";
 
 type Reference = { collection: string; id: string } | { global: string };
 
@@ -70,6 +68,8 @@ async function save() {
 }
 
 async function remove() {
+  if (!(await confirm(deleteQuestion(t, { name: doc.value!.filename })))) return;
+
   busy.value = true;
   error.value = "";
   references.value = [];
@@ -103,9 +103,9 @@ const referenceLink = (r: Reference) =>
 </script>
 
 <template>
-  <SheetHeader class="border-border shrink-0 border-b px-6 py-5 pr-12">
+  <div class="tn-sheet-header border-border shrink-0 border-b px-6 py-5 pr-12">
     <SheetTitle class="truncate">{{ doc?.filename ?? t("nav.file") }}</SheetTitle>
-  </SheetHeader>
+  </div>
   <div class="min-h-0 flex-1 overflow-y-auto p-6">
     <p v-if="loading" class="text-muted-foreground text-sm" role="status">
       {{ t("common.loading") }}
@@ -201,8 +201,8 @@ const referenceLink = (r: Reference) =>
             </Button>
           </dd>
         </dl>
-        <Button as="a" :href="mediaDownload([doc.id])" download variant="outline" class="w-full"
-          ><Icon name="download" />{{ t("media.download") }}</Button
+        <a :href="mediaDownload([doc.id])" download data-variant="outline" class="tn-button w-full"
+          ><Icon name="download" />{{ t("media.download") }}</a
         >
 
         <div v-if="references.length" class="text-sm text-red-600" role="alert">
@@ -218,25 +218,25 @@ const referenceLink = (r: Reference) =>
       </form>
     </template>
   </div>
-  <SheetFooter
+  <div
     v-if="doc"
-    class="border-border shrink-0 flex-row items-center justify-between border-t px-6 py-4"
+    class="tn-sheet-footer border-border shrink-0 flex-row items-center justify-between border-t px-6 py-4"
   >
-    <MediaDeleteDialog
+    <Button
       v-if="can(schema.collections?.media, 'delete', doc)"
-      :name="doc.filename"
+      type="button"
+      variant="ghost"
+      class="text-destructive hover:text-foreground"
       :disabled="busy"
-      @confirm="remove"
+      @click="remove"
     >
-      <Button type="button" variant="ghost" class="text-destructive" :disabled="busy">
-        {{ t("common.delete") }}
-      </Button>
-    </MediaDeleteDialog>
+      {{ t("common.delete") }}
+    </Button>
     <div class="flex items-center gap-3">
       <span v-if="saved" class="text-muted-foreground text-sm" role="status">{{
         t("common.saved")
       }}</span>
       <Button type="submit" form="media-details" :disabled="busy">{{ t("common.save") }}</Button>
     </div>
-  </SheetFooter>
+  </div>
 </template>

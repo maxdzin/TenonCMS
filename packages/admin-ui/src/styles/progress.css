@@ -1,0 +1,29 @@
+@layer components {
+  .tn-progress {
+    @apply flex w-full flex-wrap items-center gap-x-3 gap-y-1.5;
+  }
+  .tn-progress-track {
+    @apply bg-muted relative h-1 w-full overflow-hidden rounded-full;
+  }
+  .tn-progress-indicator {
+    @apply bg-primary h-full transition-all;
+  }
+  .tn-progress-label {
+    @apply text-sm font-medium;
+  }
+  .tn-progress-value {
+    @apply text-muted-foreground ml-auto text-sm tabular-nums;
+  }
+
+  .tn-spinner {
+    --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E");
+    @apply inline-flex size-4 shrink-0 items-center justify-center;
+    &::before {
+      @apply size-[1.2em] shrink-0 bg-current content-[''] motion-safe:animate-spin;
+      mask: var(--tn-icon) center / contain no-repeat;
+    }
+  }
+  .tn-skeleton {
+    @apply bg-muted animate-pulse rounded-md;
+  }
+}

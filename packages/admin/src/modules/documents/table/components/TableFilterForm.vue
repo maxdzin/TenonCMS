@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { parseDate, type DateValue } from "@internationalized/date";
 import { refDebounced } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Button } from "@/shared/components/ui/button";
-import { Calendar } from "@/shared/components/ui/calendar";
-import { Checkbox } from "@/shared/components/ui/checkbox";
-import { Input } from "@/shared/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/shared/components/ui/native-select";
+import {
+  Button,
+  Calendar,
+  Checkbox,
+  CheckboxIndicator,
+  Input,
+  NativeSelect,
+  isISODate,
+} from "tenoncms/admin/ui/vue";
 import type { TableColumn } from "@/modules/documents/table/columns";
 import { isListOp, OPS, type FilterOp, type TableFilter } from "@/modules/documents/table/filters";
 import type { Choice, useChoices } from "@/modules/documents/table/composables/useChoices";
@@ -36,14 +39,7 @@ const relation = computed(() => props.column.kind === "relation");
 const dated = computed(() => ["date", "datetime"].includes(props.column.kind));
 const input = computed(() => (props.column.kind === "number" ? "number" : "text"));
 // The calendar opens at the day of the filter, else at today.
-const day = computed(() => {
-  try {
-    return value.value ? parseDate(String(value.value)) : undefined;
-  } catch {
-    return undefined;
-  }
-});
-const pick = (picked: DateValue | undefined) => picked && (value.value = picked.toString());
+const day = computed(() => (isISODate(value.value) ? value.value : null));
 
 // A newer search wins.
 const found = ref<Choice[]>([]);
@@ -107,9 +103,9 @@ const toggle = (v: string, on: boolean | "indeterminate") =>
       :aria-label="t('table.comparison')"
       data-testid="filter-op"
     >
-      <NativeSelectOption v-for="o in ops" :key="o" :value="o">
+      <option v-for="o in ops" :key="o" :value="o">
         {{ t(`table.ops.${column.kind === "number" ? "number" : "plain"}.${o}`) }}
-      </NativeSelectOption>
+      </option>
     </NativeSelect>
 
     <template v-if="list">
@@ -130,9 +126,10 @@ const toggle = (v: string, on: boolean | "indeterminate") =>
         >
           <Checkbox
             :data-testid="`filter-choice-${o.value}`"
-            :model-value="picked.includes(o.value)"
-            @update:model-value="toggle(o.value, $event)"
-          />
+            :checked="picked.includes(o.value)"
+            @update:checked="toggle(o.value, $event)"
+            ><CheckboxIndicator
+          /></Checkbox>
           <span class="truncate">{{ o.label }}</span>
         </label>
         <p v-if="!options.length" class="text-muted-foreground px-2 py-1.5 text-sm">
@@ -141,13 +138,7 @@ const toggle = (v: string, on: boolean | "indeterminate") =>
       </div>
     </template>
     <div v-else-if="dated" class="-mx-1 flex justify-center" data-testid="filter-calendar">
-      <Calendar
-        :model-value="day"
-        :default-placeholder="day"
-        :locale="locale"
-        prevent-deselect
-        @update:model-value="pick"
-      />
+      <Calendar :value="day" :locale="locale" @value-change="(date) => (value = date as string)" />
     </div>
     <Input
       v-else

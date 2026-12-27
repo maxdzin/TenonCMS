@@ -11,9 +11,9 @@ import {
   useItemTree,
   useListDrop,
 } from "@/modules/documents/composables/useItemTree";
-import { FieldError } from "@/shared/components/ui/field";
 import ItemListRow from "./ItemListRow.vue";
 import ItemListAdd from "./ItemListAdd.vue";
+import { FieldError } from "tenoncms/admin/ui/vue";
 
 // `field`: an `array`, or `blocks` where each item picks its fields by its `blockType`.
 // `path`: dot path of the list, the prefix of its items' paths in `errors` and `focusKey`. Defaults to `name`.
@@ -146,6 +146,6 @@ function remove(i: number) {
       :disabled="!!field.readOnly || full()"
       @add="add"
     />
-    <FieldError v-if="errors?.[path()]">{{ errors[path()] }}</FieldError>
+    <FieldError match v-if="errors?.[path()]">{{ errors[path()] }}</FieldError>
   </div>
 </template>

@@ -1,0 +1,29 @@
+@layer components {
+  .tn-table-container {
+    @apply relative w-full overflow-x-auto;
+  }
+  .tn-table {
+    @apply w-full caption-bottom text-sm;
+  }
+  .tn-table-row {
+    @apply hover:bg-muted/50 data-selected:bg-muted has-aria-expanded:bg-muted/50 border-b transition-colors;
+  }
+  .tn-table-body > .tn-table-row:last-child {
+    @apply border-0;
+  }
+  .tn-table-head {
+    @apply text-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap;
+  }
+  .tn-table-cell {
+    @apply p-2 align-middle whitespace-nowrap;
+  }
+  :is(.tn-table-head, .tn-table-cell):has([role="checkbox"]) {
+    @apply pr-0;
+  }
+  .tn-table-footer {
+    @apply bg-muted/50 border-t font-medium;
+  }
+  .tn-table-caption {
+    @apply text-muted-foreground mt-4 text-sm;
+  }
+}
